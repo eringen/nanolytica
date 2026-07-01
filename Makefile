@@ -9,7 +9,7 @@ DOCKER_IMAGE=nanolytica
 
 # Regenerate sqlc type-safe query code
 sqlc:
-	cd analytics/sqlcgen && go run github.com/sqlc-dev/sqlc/cmd/sqlc@latest generate
+	cd analytics/sqlcgen && go run github.com/sqlc-dev/sqlc/cmd/sqlc@v1.30.0 generate
 
 # Default build target
 build: templ assets
@@ -17,7 +17,7 @@ build: templ assets
 
 # Generate templ files
 templ:
-	go run github.com/a-h/templ/cmd/templ@latest generate
+	go run github.com/a-h/templ/cmd/templ@v0.3.977 generate
 
 # Install npm dependencies
 npm-install:
@@ -104,7 +104,7 @@ singlebinary-all: singlebinary-linux singlebinary-darwin singlebinary-windows
 # Development setup
 setup: npm-install
 	go mod download
-	go run github.com/a-h/templ/cmd/templ@latest generate
+	go run github.com/a-h/templ/cmd/templ@v0.3.977 generate
 	@echo "Development setup complete!"
 
 # Lint / check everything

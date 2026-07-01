@@ -1,53 +1,12 @@
 /**
- * Minifies compiled JavaScript files
- * This script runs after TypeScript compilation
+ * Bundles the tracker and dashboard from TypeScript sources
  */
 
 const fs = require('fs');
 const path = require('path');
-const { minify } = require('terser');
 
 const STATIC_JS_DIR = path.join(__dirname, '..', 'static', 'js');
 
-/**
- * Minifies a JavaScript file
- * @param {string} inputFile - Path to input file
- * @param {string} outputFile - Path to output file
- * @returns {Promise<{originalSize: number, minifiedSize: number}>}
- */
-async function minifyFile(inputFile, outputFile) {
-  const code = fs.readFileSync(inputFile, 'utf8');
-  
-  const result = await minify(code, {
-    compress: {
-      dead_code: true,
-      drop_debugger: true,
-      drop_console: false,
-      keep_fargs: false,
-      keep_fnames: false,
-      passes: 2,
-    },
-    mangle: {
-      toplevel: true,
-      properties: false,
-    },
-    format: {
-      comments: false,
-    },
-  });
-
-  fs.writeFileSync(outputFile, result.code);
-  
-  const originalSize = Buffer.byteLength(code, 'utf8');
-  const minifiedSize = Buffer.byteLength(result.code, 'utf8');
-  
-  return { originalSize, minifiedSize };
-}
-
-/**
- * Removes a file if it exists
- * @param {string} filePath - Path to file
- */
 function removeFile(filePath) {
   try {
     fs.unlinkSync(filePath);
@@ -56,63 +15,38 @@ function removeFile(filePath) {
   }
 }
 
-/**
- * Main build function
- */
 async function build() {
   console.log('Minifying JavaScript files...\n');
 
-  // Minify analytics.js -> analytics.min.js
-  const analyticsInput = path.join(STATIC_JS_DIR, 'analytics.js');
-  const analyticsOutput = path.join(STATIC_JS_DIR, 'analytics.min.js');
-  
-  if (fs.existsSync(analyticsInput)) {
-    try {
-      const { originalSize, minifiedSize } = await minifyFile(analyticsInput, analyticsOutput);
-      const savings = ((originalSize - minifiedSize) / originalSize * 100).toFixed(1);
-      console.log(`  ✓ analytics.js → analytics.min.js`);
-      console.log(`    ${originalSize} bytes → ${minifiedSize} bytes (${savings}% smaller)`);
-      
-      // Remove the unminified file
-      removeFile(analyticsInput);
-    } catch (error) {
-      console.error('  ✗ Failed to minify analytics.js:', error.message);
-      process.exit(1);
-    }
-  } else {
-    console.log('  ! analytics.js not found, skipping');
-  }
+  await require('esbuild').build({
+    entryPoints: [path.join(__dirname, '../fe_src/analytics.ts')],
+    bundle: true, format: 'iife', target: 'es2020', minify: true,
+    outfile: path.join(STATIC_JS_DIR, 'analytics.min.js'), legalComments: 'eof',
+    banner: { js: '/*! Includes web-vitals, Copyright Google LLC, Apache-2.0. License: /static/js/web-vitals.LICENSE.txt */' },
+  });
+  fs.copyFileSync(path.join(__dirname, '../node_modules/web-vitals/LICENSE'), path.join(STATIC_JS_DIR, 'web-vitals.LICENSE.txt'));
+  removeFile(path.join(STATIC_JS_DIR, 'analytics.js'));
+  removeFile(path.join(STATIC_JS_DIR, 'tracking-contract.json'));
 
-  // Minify dashboard.js -> dashboard.min.js
-  const dashboardInput = path.join(STATIC_JS_DIR, 'dashboard.js');
-  const dashboardOutput = path.join(STATIC_JS_DIR, 'dashboard.min.js');
-  
-  if (fs.existsSync(dashboardInput)) {
-    try {
-      const { originalSize, minifiedSize } = await minifyFile(dashboardInput, dashboardOutput);
-      const savings = ((originalSize - minifiedSize) / originalSize * 100).toFixed(1);
-      console.log(`  ✓ dashboard.js → dashboard.min.js`);
-      console.log(`    ${originalSize} bytes → ${minifiedSize} bytes (${savings}% smaller)`);
-      
-      // Remove the unminified file
-      removeFile(dashboardInput);
-    } catch (error) {
-      console.error('  ✗ Failed to minify dashboard.js:', error.message);
-      process.exit(1);
-    }
-  } else {
-    console.log('  ! dashboard.js not found, skipping');
-  }
+  await require('esbuild').build({
+    entryPoints: [path.join(__dirname, '../fe_src/dashboard.ts')],
+    bundle: true, format: 'iife', target: 'es2020', minify: true,
+    outfile: path.join(STATIC_JS_DIR, 'dashboard.min.js'), legalComments: 'linked',
+  });
 
-  // talkdom.js lives in static/js/ — it's not compiled from fe_src.
-  // Just report its size; it's already small enough to serve as-is.
+  const notices = path.join(STATIC_JS_DIR, 'dashboard.min.js.LEGAL.txt');
+  if (fs.existsSync(notices)) fs.writeFileSync(notices, fs.readFileSync(notices, 'utf8').replace(/[ \t]+$/gm, ''));
+
+  for (const [source, output] of [
+    ['echarts/LICENSE', 'echarts.LICENSE.txt'],
+    ['echarts/NOTICE', 'echarts.NOTICE.txt'],
+    ['zrender/LICENSE', 'zrender.LICENSE.txt'],
+  ]) fs.copyFileSync(path.join(__dirname, '../node_modules', source), path.join(STATIC_JS_DIR, output));
+
   const talkdomPath = path.join(STATIC_JS_DIR, 'talkdom.js');
-
   if (fs.existsSync(talkdomPath)) {
     const size = fs.statSync(talkdomPath).size;
     console.log(`  ✓ talkdom.js (${size} bytes)`);
-  } else {
-    console.log('  ! talkdom.js not found in static/js');
   }
 
   console.log('\n✓ Minification complete!');

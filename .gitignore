@@ -208,7 +208,6 @@ docker-compose.override.yml
 # -----------------------------------------------------------------------------
 
 node_modules/
-package-lock.json
 
 # -----------------------------------------------------------------------------
 # Templ - Generated Files
@@ -237,3 +236,6 @@ static/js/dashboard.js
 
 # Keep directory structure but ignore contents
 !data/.gitkeep
+
+/test-results/
+/playwright-report/
