@@ -1,0 +1,11 @@
+{
+  "path": 2048,
+  "referrer": 2048,
+  "screenSize": 32,
+  "userAgent": 512,
+  "campaign": 256,
+  "eventName": 64,
+  "propKey": 64,
+  "propValue": 256,
+  "propCount": 10
+}

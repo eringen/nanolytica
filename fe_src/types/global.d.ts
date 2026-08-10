@@ -1,47 +1,35 @@
 /**
- * Global type declarations for Nanolytica analytics
+ * Global type declarations for Nanolytica Cloud
  */
 
-// ============================================================================
-// talkDOM Types
-// ============================================================================
-
-/**
- * talkDOM global object
- */
 interface TalkDOMGlobal {
-  /** Send a talkDOM message string, returns a promise */
   send: (msg: string) => Promise<unknown>;
-  /** Extensible method map */
+  deliver: (el: HTMLElement, selector: string, args: unknown[]) => Promise<unknown>;
   methods: Record<string, (...args: unknown[]) => unknown>;
 }
 
-// ============================================================================
-// Window Extensions
-// ============================================================================
+interface AlpineInstance {
+  plugin: (plugin: unknown) => void;
+  morph: (from: Element, to: string | Element, options?: Record<string, unknown>) => void;
+  initTree: (el: HTMLElement) => void;
+  store: (name: string, value?: unknown) => unknown;
+  data: (name: string, fn: () => Record<string, unknown>) => void;
+  start: () => void;
+}
 
 interface Window {
-  /** Nanolytica analytics API */
+  Alpine?: AlpineInstance;
   Nanolytica?: {
-    /** Manually trigger a page view track */
     track: () => void;
   };
-  /** Do Not Track setting */
   doNotTrack: string | undefined;
-  /** talkDOM global object */
   talkDOM?: TalkDOMGlobal;
-  /** Direct switchTab function (for inline onclick handlers) */
-  switchTab?: (tab: 'visitors' | 'bots' | 'setup') => void;
-  /** Direct loadPeriod function (for inline onclick handlers) */
-  loadPeriod?: (period: 'today' | 'week' | 'month' | 'year') => void;
 }
 
-/**
- * Navigator with Do Not Track
- */
 interface Navigator {
-  /** Do Not Track setting */
   doNotTrack: string | undefined;
-  /** Send beacon for analytics */
   sendBeacon: (url: string, data?: Blob | FormData | ArrayBufferView) => boolean;
 }
+
+
+declare module "@alpinejs/morph" { const plugin: unknown; export default plugin; }
