@@ -1,0 +1,582 @@
+package templates
+
+import (
+	"encoding/json"
+	"strconv"
+)
+
+func boolStr(b bool) string {
+	if b {
+		return "true"
+	}
+	return "false"
+}
+
+func combinedViewsJSON(views []CombinedViewViewModel) string {
+	type cv struct {
+		ID      string   `json:"id"`
+		Name    string   `json:"name"`
+		SiteIDs []string `json:"siteIds"`
+	}
+	out := make([]cv, len(views))
+	for i, v := range views {
+		out[i] = cv{ID: v.ID, Name: v.Name, SiteIDs: v.SiteIDs}
+	}
+	b, _ := json.Marshal(out)
+	return string(b)
+}
+
+func sitesJSON(sites []SiteViewModel) string {
+	type s struct {
+		ID       string `json:"id"`
+		Name     string `json:"name"`
+		Type     string `json:"type"`
+		Platform string `json:"platform"`
+	}
+	out := make([]s, len(sites))
+	for i, v := range sites {
+		out[i] = s{ID: v.ID, Name: v.Name, Type: v.Type, Platform: v.Platform}
+	}
+	b, _ := json.Marshal(out)
+	return string(b)
+}
+
+func publicSiteJSON(name, id, siteType string) string {
+	type s struct {
+		ID       string `json:"id"`
+		Name     string `json:"name"`
+		Type     string `json:"type"`
+		Platform string `json:"platform"`
+	}
+	b, _ := json.Marshal([]s{{ID: id, Name: name, Type: siteType}})
+	return string(b)
+}
+
+func siteCountLabel(n int) string {
+	if n == 1 {
+		return "1 site"
+	}
+	return strconv.Itoa(n) + " sites"
+}
+
+// ThemeScript loads the theme-restore script before first paint.
+templ ThemeScript() {
+	<script src="/static/js/theme.js"></script>
+}
+
+// Layout renders the base HTML layout with talkDOM, Alpine.js and Tailwind CSS
+templ Layout(title string, activeTab string, userName string, userEmail string, sites []SiteViewModel, combinedViews []CombinedViewViewModel, currentSiteID string, csrfToken string, emailVerified bool, theme string, chartMetrics string, timezone string, version string, commit string, deployDate string, verifyDeadline string) {
+	<!DOCTYPE html>
+	<html lang="en" data-theme={ theme }>
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
+			@ThemeScript()
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<script src="/static/js/talkdom.js"></script>
+			<script src="/static/js/talkdom-ws.min.js"></script>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+			<meta name="team-id" content={ CurrentTeam(ctx).ID }/>
+			<meta name="csrf-token" content={ csrfToken }/>
+			<meta name="chart-metrics" content={ chartMetrics }/>
+			<meta name="user-timezone" content={ timezone }/>
+		</head>
+		<body class="auth-body dashboard-body min-h-screen" x-data>
+			<div class="dashboard-shell">
+				<aside id="dashboard-navigation" class="dashboard-rail" :class="{ 'is-open': $store.dash.mobileNavOpen }" aria-label="Dashboard navigation" @keydown.escape.stop="if ($store.dash.mobileNavOpen) $store.dash.closeNavigation()">
+					<div class="dashboard-rail-brand">
+						<a href={ templ.URL(TeamURL(ctx, "/dashboard/")) } class="dashboard-brand-link" @click="$store.dash.closeNavigation(); if (!document.getElementById('content')) return; if ($store.dash.hasMultipleSites()) { $event.preventDefault(); let u = new URL(window.location.href); u.searchParams.delete('site'); history.replaceState(null,'',u.toString()); $store.dash.showOverview(); }">
+							<span class="dashboard-brand-mark">N</span>
+							<span class="dashboard-brand-name">nanolytica</span>
+						</a>
+						<button type="button" class="dashboard-rail-close" aria-label="Close navigation" @click="$store.dash.closeNavigation()">×</button>
+					</div>
+					if activeTab != "settings" && activeTab != "welcome" {
+						<button type="button" class="tab-btn dashboard-overview-link" @click="$store.dash.showOverview(); $store.dash.closeNavigation()">My Sites</button>
+						@TabSelector()
+					}
+					<div class="dashboard-rail-footer">
+						@UserMenu(userName, userEmail, csrfToken)
+					</div>
+				</aside>
+				<div class="dashboard-rail-backdrop" x-show="$store.dash.mobileNavOpen" x-cloak @click="$store.dash.closeNavigation()"></div>
+				<main class="dashboard-main">
+					<header class="dashboard-topbar">
+						<button type="button" class="dashboard-menu-toggle" aria-label="Open navigation" aria-controls="dashboard-navigation" :aria-expanded="$store.dash.mobileNavOpen" @click="$store.dash.openNavigation()">
+							<span aria-hidden="true">☰</span><span>Menu</span>
+						</button>
+						if activeTab != "settings" && activeTab != "welcome" {
+							@SiteSelectorHeadline(sites, combinedViews, currentSiteID)
+						}
+						@TeamSelector()
+						<div class="dashboard-topbar-account">
+							<span class="dashboard-topbar-account-name">{ userName }</span>
+						</div>
+					</header>
+					if activeTab != "settings" && activeTab != "welcome" {
+						@PeriodSelector("week")
+					}
+					{ children... }
+				</main>
+			</div>
+			<footer class="dashboard-footer" style="border-top: 1px solid var(--border-light); padding: 2rem 1.5rem;">
+				<div class="dashboard-footer-inner flex flex-col md:flex-row justify-between items-center gap-y-4 text-xs" style="color: var(--text-ghost);">
+					<div>&copy; 2026 <a href="https://eringen.com" target="_blank" style="text-decoration: none; color: var(--text-ghost);" class="hover:underline">eringen.com</a> &bull; nanolytica self-hosted</div>
+					<div style="font-family: monospace; color: var(--text-faint);">
+						{ version } ({ commit })
+						if deployDate != "" {
+							{ " " + deployDate }
+						}
+					</div>
+					<div>Made for privacy</div>
+				</div>
+			</footer>
+			if CanEditTeam(ctx) {
+				@AddSiteModal()
+				@CombinedViewModal(sites)
+			}
+			if activeTab != "welcome" && CanEditTeam(ctx) {
+				@DeleteSiteModal()
+			}
+			@VerifyScriptModal()
+			<script src={ "/static/js/alpine.min.js?v=" + version }></script>
+			<script src={ "/static/js/dashboard.min.js?v=" + version }></script>
+		</body>
+	</html>
+}
+
+// UserMenu renders the user dropdown menu
+templ UserMenu(userName string, userEmail string, csrfToken string) {
+	<div x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false" class="user-menu">
+		<button type="button" class="user-menu-btn" @click="open = !open" :aria-expanded="open" aria-haspopup="true">
+			<span>{ userName }</span>
+			<svg width="10" height="6" viewBox="0 0 10 6" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+				<path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+		<div x-show="open" x-cloak class="user-menu-dropdown" role="menu">
+			<div class="user-menu-email">{ userEmail }</div>
+			<div class="user-menu-divider"></div>
+			<a href={ templ.URL(TeamURL(ctx, "/dashboard/settings")) } class="user-menu-item">Settings</a>
+			<div class="user-menu-divider"></div>
+			<form method="POST" action="/logout">
+				<input type="hidden" name="_csrf" value={ csrfToken }/>
+				<button type="submit" class="user-menu-item user-menu-item-full">Sign out</button>
+			</form>
+		</div>
+	</div>
+}
+
+// TabSelector renders the tab navigation
+templ TabSelector() {
+	<div class="mb-6" id="tab-selector" x-show="!$store.dash.overview" style="border-bottom: 1px solid var(--border-light);">
+		<div class="flex gap-1">
+			<button @click="$store.dash.switchTab('visitors')" :class="{ 'active': $store.dash.tab === 'visitors' }" class="tab-btn">Visitors</button>
+			<button @click="$store.dash.switchTab('bots')" :class="{ 'active': $store.dash.tab === 'bots' }" class="tab-btn">Bots &amp; Crawlers</button>
+			<button @click="$store.dash.switchTab('insights')" :class="{ 'active': $store.dash.tab === 'insights' }" class="tab-btn">Insights</button>
+			<button @click="$store.dash.switchTab('reports')" :class="{ 'active': $store.dash.tab === 'reports' }" class="tab-btn">Reports</button>
+			<button @click="$store.dash.switchTab('setup')" :class="{ 'active': $store.dash.tab === 'setup' }" class="tab-btn">Setup</button>
+			<button @click="$store.dash.switchTab('docs')" :class="{ 'active': $store.dash.tab === 'docs' }" class="tab-btn">Docs</button>
+		</div>
+	</div>
+}
+
+// PeriodSelector renders the period buttons
+templ PeriodSelector(activePeriod string) {
+	<div class="mb-6" id="period-selector" x-show="$store.dash.tab !== 'setup' && $store.dash.tab !== 'docs' && !$store.dash.overview">
+		<div class="flex gap-2 items-center flex-wrap">
+			<button @click="$store.dash.setPeriod('realtime')" :class="{ 'active': $store.dash.period === 'realtime' }" class="period-btn">Realtime</button>
+			<button @click="$store.dash.setPeriod('today')" :class="{ 'active': $store.dash.period === 'today' }" class="period-btn">Last 24 Hours</button>
+			<button @click="$store.dash.setPeriod('week')" :class="{ 'active': $store.dash.period === 'week' }" class="period-btn">Last 7 Days</button>
+			<button @click="$store.dash.setPeriod('month')" :class="{ 'active': $store.dash.period === 'month' }" class="period-btn">Last 30 Days</button>
+			<button @click="$store.dash.setPeriod('year')" :class="{ 'active': $store.dash.period === 'year' }" class="period-btn">Last Year</button>
+			<button @click="$store.dash.setPeriod('custom')" :class="{ 'active': $store.dash.period === 'custom' }" class="period-btn">Custom</button>
+			<div x-show="$store.dash.period === 'custom'" x-cloak class="custom-date-range" id="custom-date-range">
+				<input type="date" id="custom-from" class="date-input" x-model="$store.dash.customFrom" :max="$store.dash.customTo"/>
+				<span class="date-separator">to</span>
+				<input type="date" id="custom-to" class="date-input" x-model="$store.dash.customTo" :min="$store.dash.customFrom"/>
+				<button type="button" class="btn-confirm date-apply-btn" @click="$store.dash.applyCustomDate()">Apply</button>
+				<span x-show="$store.dash.customDateError" x-text="$store.dash.customDateError" class="text-xs" style="color: var(--danger);" role="alert"></span>
+			</div>
+		</div>
+	</div>
+}
+
+// SiteSelectorHeadline renders a prominent site selector above the tabs
+templ SiteSelectorHeadline(sites []SiteViewModel, combinedViews []CombinedViewViewModel, currentSiteID string) {
+	<div class="site-headline" id="site-selector" x-show="!$store.dash.overview" data-sites={ sitesJSON(sites) } data-combined-views={ combinedViewsJSON(combinedViews) } data-current-site={ currentSiteID }>
+		<div class="site-headline-row" x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false">
+			<div class="site-headline-picker">
+				<button type="button" class="site-headline-btn" @click="open = !open" :aria-expanded="open" aria-haspopup="listbox">
+					<span class="site-headline-name" x-text="$store.dash.getSiteName($store.dash.site)">
+						for _, site := range sites {
+							if site.ID == currentSiteID {
+								{ site.Name }
+							}
+						}
+						for _, cv := range combinedViews {
+							if cv.ID == currentSiteID {
+								{ cv.Name }
+							}
+						}
+					</span>
+					<svg width="12" height="8" viewBox="0 0 12 8" fill="none" aria-hidden="true" class="site-headline-chevron">
+						<path d="M1 1.5L6 6.5L11 1.5" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+				</button>
+				<div x-show="open" x-cloak class="site-headline-dropdown" role="listbox">
+					for _, site := range sites {
+						<button
+							type="button"
+							role="option"
+							class="site-headline-option"
+							:class={ "{ 'active': $store.dash.site === '" + site.ID + "' }" }
+							:aria-selected={ "$store.dash.site === '" + site.ID + "'" }
+							@click={ "open = false; $store.dash.selectSite('" + site.ID + "')" }
+						>
+							<div class="site-option-check">
+								<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+									<path fill-rule="evenodd" clip-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"></path>
+								</svg>
+							</div>
+							<div class="site-option-info">
+								<span class="site-option-name">{ site.Name }</span>
+								<span class="site-option-id">{ site.ID }</span>
+							</div>
+						</button>
+					}
+					if len(combinedViews) > 0 {
+						<div class="site-dropdown-divider"></div>
+					}
+					for _, cv := range combinedViews {
+						<button
+							type="button"
+							role="option"
+							class="site-headline-option"
+							:class={ "{ 'active': $store.dash.site === '" + cv.ID + "' }" }
+							:aria-selected={ "$store.dash.site === '" + cv.ID + "'" }
+							@click={ "open = false; $store.dash.selectSite('" + cv.ID + "')" }
+						>
+							<div class="site-option-check">
+								<svg viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+									<path fill-rule="evenodd" clip-rule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"></path>
+								</svg>
+							</div>
+							<div class="site-option-info">
+								<span class="site-option-name combined-view-marker">{ cv.Name }</span>
+								<span class="site-option-id">{ siteCountLabel(len(cv.SiteIDs)) } combined</span>
+							</div>
+						</button>
+					}
+				</div>
+			</div>
+			if CanEditTeam(ctx) {
+				<div class="site-headline-actions">
+					<div x-data="{ open: false }" @click.outside="open = false" class="site-add-menu">
+						<button type="button" class="site-action-btn" @click="open = !open" title="Add">
+							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+								<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+							</svg>
+						</button>
+						<div x-show="open" x-cloak class="site-add-menu-dropdown">
+							<button type="button" class="site-add-menu-item" @click="open = false; $store.modals.addSite = true">Add Site</button>
+							<button type="button" class="site-add-menu-item" @click="open = false; $store.modals.combinedView = true">Create Combined View</button>
+						</div>
+					</div>
+					if len(sites) > 0 {
+						<button type="button" class="site-action-btn site-action-danger" id="delete-site-btn" @click="$store.modals.deleteSite = true" title="Delete site">
+							<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+								<path d="M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+							</svg>
+						</button>
+					}
+				</div>
+			}
+		</div>
+		<p class="site-headline-id" x-text="$store.dash.getSiteSubtitle($store.dash.site)">{ currentSiteID }</p>
+	</div>
+}
+
+// AddSiteModal renders the add-site modal with web/native type selection
+templ AddSiteModal() {
+	<div x-data="{ siteType: 'web', platform: '', name: '', error: '' }"
+		x-show="$store.modals.addSite" x-cloak
+		@keydown.escape.window="$store.modals.addSite = false"
+		x-effect="if ($store.modals.addSite) { siteType = 'web'; platform = ''; name = ''; error = ''; $nextTick(() => $refs.nameInput?.focus()) }"
+		class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+		<div class="absolute inset-0 modal-overlay" @click="$store.modals.addSite = false"></div>
+		<div class="relative modal-card" @click.stop style="max-width: 26rem;">
+			<h3 class="text-lg font-semibold mb-4 heading-font">Add New Site</h3>
+			<!-- Step 1: Type selector -->
+			<div class="site-type-selector mb-4">
+				<button type="button" class="site-type-btn" :class="{ 'active': siteType === 'web' }" @click="siteType = 'web'; platform = ''">
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><circle cx="8" cy="8" r="6.5" stroke="currentColor" stroke-width="1.4"/><path d="M8 1.5C8 1.5 5.5 4.5 5.5 8s2.5 6.5 2.5 6.5" stroke="currentColor" stroke-width="1.2"/><path d="M8 1.5C8 1.5 10.5 4.5 10.5 8s-2.5 6.5-2.5 6.5" stroke="currentColor" stroke-width="1.2"/><path d="M1.5 8h13" stroke="currentColor" stroke-width="1.2"/></svg>
+					Web
+				</button>
+				<button type="button" class="site-type-btn" :class="{ 'active': siteType === 'native' }" @click="siteType = 'native'; $nextTick(() => $refs.nameInput?.focus())">
+					<svg width="16" height="16" viewBox="0 0 16 16" fill="none" aria-hidden="true"><rect x="4.5" y="1.5" width="7" height="13" rx="1.5" stroke="currentColor" stroke-width="1.4"/><circle cx="8" cy="12.5" r="0.75" fill="currentColor"/></svg>
+					Native App
+				</button>
+			</div>
+			<!-- Step 2: Platform selector (native only) -->
+			<div x-show="siteType === 'native'" x-cloak class="platform-selector mb-4">
+				<p class="text-xs mb-2" style="color: var(--text-tertiary);">Platform</p>
+				<div class="platform-btn-group">
+					<button type="button" class="platform-btn" :class="{ 'active': platform === 'mobile' }" @click="platform = 'mobile'">Mobile</button>
+					<button type="button" class="platform-btn" :class="{ 'active': platform === 'tv' }" @click="platform = 'tv'">TV</button>
+					<button type="button" class="platform-btn" :class="{ 'active': platform === 'iot' }" @click="platform = 'iot'">IoT</button>
+				</div>
+			</div>
+			<!-- Name input -->
+			<input type="text" x-ref="nameInput" x-model="name"
+				:placeholder="siteType === 'native' ? 'e.g. My iOS App' : 'e.g. blog.example.com'"
+				@keydown.enter="$store.dash.submitAddSite(name, siteType, platform, { get value() { return error }, set value(v) { error = v } })"
+				class="modal-input"/>
+			<p x-show="error" x-text="error" class="text-sm mb-3" style="color: var(--error-text);"></p>
+			<div class="flex justify-end gap-2">
+				<button type="button" class="btn-cancel" @click="$store.modals.addSite = false">Cancel</button>
+				<button type="button" class="btn-confirm" @click="$store.dash.submitAddSite(name, siteType, platform, { get value() { return error }, set value(v) { error = v } })">Add</button>
+			</div>
+		</div>
+	</div>
+}
+
+// DeleteSiteModal renders the delete-site confirmation modal
+templ DeleteSiteModal() {
+	<div x-data="{ confirmName: '', error: '' }"
+		x-show="$store.modals.deleteSite" x-cloak
+		@keydown.escape.window="$store.modals.deleteSite = false"
+		x-effect="if ($store.modals.deleteSite) { confirmName = ''; error = ''; }"
+		class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+		<div class="absolute inset-0 modal-overlay" @click="$store.modals.deleteSite = false"></div>
+		<div class="relative modal-card" @click.stop>
+			<h3 class="text-lg font-semibold mb-2 heading-font">Delete Site</h3>
+			<p class="text-sm mb-1" style="color: var(--text-tertiary);">Are you sure you want to delete <strong x-text="$store.dash.getSiteName($store.dash.site)" style="color: var(--text-bright);"></strong>?</p>
+			<p class="text-sm mb-3" style="color: var(--error-text);">Dashboard access ends immediately. Existing analytics remain in storage until their 365-day retention expires.</p>
+			<label class="text-xs mb-1 block" style="color: var(--text-tertiary);">Type the name to confirm:</label>
+			<input type="text" x-model="confirmName" @keydown.enter="$store.dash.submitDeleteSite(confirmName, $store.dash.getSiteName($store.dash.site), { get value() { return error }, set value(v) { error = v } })" class="modal-input" autocomplete="off"/>
+			<p x-show="error" x-text="error" class="text-sm mb-3" style="color: var(--error-text);"></p>
+			<div class="flex justify-end gap-2">
+				<button type="button" class="btn-cancel" @click="$store.modals.deleteSite = false">Cancel</button>
+				<button type="button" class="btn-danger" :disabled="confirmName.trim() !== $store.dash.getSiteName($store.dash.site)" @click="$store.dash.submitDeleteSite(confirmName, $store.dash.getSiteName($store.dash.site), { get value() { return error }, set value(v) { error = v } })">Delete</button>
+			</div>
+		</div>
+	</div>
+}
+
+// VerifyScriptModal renders the script verification dialog shown after adding a site
+templ VerifyScriptModal() {
+	<div x-show="$store.modals.verify" x-cloak
+		class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+		<div class="absolute inset-0 modal-overlay"></div>
+		<div class="relative modal-card" style="max-width: 28rem;">
+			<h3 class="text-lg font-semibold mb-2 heading-font" x-text="$store.dash._verifySiteType === 'native' ? 'Waiting for first event' : 'Waiting for first pageview'"></h3>
+			<!-- Web snippet -->
+			<div x-show="$store.dash._verifySiteType !== 'native'">
+				<p class="text-sm mb-3" style="color: var(--text-tertiary);">Add this snippet to your site and visit a page:</p>
+				<div class="code-block text-xs mb-4" style="word-break: break-all;">
+					<code x-text="'<script src=&quot;' + window.location.origin + '/nanolytica.js&quot; data-site-id=&quot;' + $store.dash._verifySiteId + '&quot; defer><\/script>'"></code>
+				</div>
+			</div>
+			<!-- Native cURL example -->
+			<div x-show="$store.dash._verifySiteType === 'native'" x-cloak>
+				<p class="text-sm mb-3" style="color: var(--text-tertiary);">Send a test event from your app or via cURL:</p>
+				<div class="code-block text-xs mb-4" style="word-break: break-all;">
+					<code x-text="'curl -X POST ' + window.location.origin + '/api/collect -H &quot;Content-Type: application/json&quot; -d \'{&quot;site_id&quot;:&quot;' + $store.dash._verifySiteId + '&quot;,&quot;path&quot;:&quot;/test&quot;,&quot;user_agent&quot;:&quot;MyApp/1.0&quot;}\''"></code>
+				</div>
+			</div>
+			<div x-show="!$store.dash._verifyDone" class="flex items-center gap-3 mb-4">
+				<div class="inline-block animate-spin rounded-full h-5 w-5" style="border-bottom: 2px solid var(--accent);"></div>
+				<span class="text-sm" style="color: var(--text-muted);">Listening for incoming data...</span>
+			</div>
+			<div x-show="$store.dash._verifyDone" x-cloak class="mb-4">
+				<div class="flex items-center gap-2">
+					<svg width="20" height="20" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+						<circle cx="10" cy="10" r="10" fill="var(--success)"></circle>
+						<path d="M6 10l3 3 5-5" stroke="var(--accent-fg)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></path>
+					</svg>
+					<span class="text-sm font-semibold" style="color: var(--success);" x-text="$store.dash._verifySiteType === 'native' ? 'Your app is sending data!' : 'Your site is sending data!'"></span>
+				</div>
+			</div>
+			<div class="flex justify-end gap-2">
+				<button x-show="!$store.dash._verifyDone" type="button" class="btn-cancel" @click="$store.dash.finishVerify()">Skip</button>
+				<button x-show="$store.dash._verifyDone" x-cloak type="button" class="btn-confirm" @click="$store.dash.finishVerify()">Go to dashboard</button>
+			</div>
+		</div>
+	</div>
+}
+
+// CombinedViewModal renders the modal for creating a combined view of multiple sites
+templ CombinedViewModal(sites []SiteViewModel) {
+	<div x-data="{ name: '', error: '', selected: [] }"
+		x-show="$store.modals.combinedView" x-cloak
+		@keydown.escape.window="$store.modals.combinedView = false"
+		x-effect="if ($store.modals.combinedView) { name = ''; error = ''; selected = []; }"
+		class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true">
+		<div class="absolute inset-0 modal-overlay" @click="$store.modals.combinedView = false"></div>
+		<div class="relative modal-card" style="max-width: 28rem;" @click.stop>
+			<h3 class="text-lg font-semibold mb-4 heading-font">Create Combined View</h3>
+			<input type="text" x-model="name" placeholder="e.g. All Sites" class="modal-input" @keydown.enter="$store.dash.submitCreateCombinedView(name, selected, { get value() { return error }, set value(v) { error = v } })"/>
+			<p class="text-xs mb-2" style="color: var(--text-tertiary);">Select 2 or more sites to combine:</p>
+			<div class="combined-site-list">
+				for _, site := range sites {
+					<label class="combined-site-item">
+						<input type="checkbox" value={ site.ID } x-model="selected"/>
+						<span>{ site.Name }</span>
+					</label>
+				}
+			</div>
+			<p x-show="error" x-text="error" class="text-sm mb-3" style="color: var(--error-text);"></p>
+			<div class="flex justify-end gap-2">
+				<button type="button" class="btn-cancel" @click="$store.modals.combinedView = false">Cancel</button>
+				<button type="button" class="btn-confirm" @click="$store.dash.submitCreateCombinedView(name, selected, { get value() { return error }, set value(v) { error = v } })">Create</button>
+			</div>
+		</div>
+	</div>
+}
+
+// WelcomePage renders the welcome/onboarding page for new users with no sites
+templ WelcomePage() {
+	if !CanEditTeam(ctx) {
+		<div class="section-card"><h2>No sites yet</h2><p>A full-access member can add the first site to this team.</p></div>
+	} else {
+		<div class="welcome-page animate-fade-in">
+			<div class="text-center mb-8">
+				<h2 class="text-2xl font-bold heading-font mb-2">Welcome to Nanolytica</h2>
+				<p class="text-sm" style="color: var(--text-tertiary);">Privacy-first analytics for your websites. Get started in under a minute.</p>
+			</div>
+			<div class="section-card">
+				<h2>Get Started</h2>
+				<div class="welcome-steps">
+					<div class="welcome-step">
+						<div class="welcome-step-number">1</div>
+						<div>
+							<h3 class="text-sm font-semibold mb-1" style="color: var(--text-bright);">Add your site</h3>
+							<p class="text-sm" style="color: var(--text-muted);">Enter your domain name to create a tracking site.</p>
+						</div>
+					</div>
+					<div class="welcome-step">
+						<div class="welcome-step-number">2</div>
+						<div>
+							<h3 class="text-sm font-semibold mb-1" style="color: var(--text-bright);">Install the snippet</h3>
+							<p class="text-sm" style="color: var(--text-muted);">Add a single <code class="code-inline">&lt;script&gt;</code> tag to your site's HTML.</p>
+						</div>
+					</div>
+					<div class="welcome-step">
+						<div class="welcome-step-number">3</div>
+						<div>
+							<h3 class="text-sm font-semibold mb-1" style="color: var(--text-bright);">See your analytics</h3>
+							<p class="text-sm" style="color: var(--text-muted);">View visitors, pages, referrers, and more in real time.</p>
+						</div>
+					</div>
+				</div>
+				<div class="mt-6 text-center">
+					if CanEditTeam(ctx) {
+						<button type="button" class="btn-confirm" style="padding: 0.75rem 2rem; font-size: 0.95rem;" @click="$store.modals.addSite = true">Add your first site</button>
+					}
+				</div>
+			</div>
+			<div class="section-card">
+				<h2>Why Nanolytica?</h2>
+				<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+					<div class="welcome-feature">
+						<h3 class="text-sm font-semibold mb-1" style="color: var(--text-bright);">No cookies</h3>
+						<p class="text-xs" style="color: var(--text-muted);">No consent banners needed. Fully GDPR compliant.</p>
+					</div>
+					<div class="welcome-feature">
+						<h3 class="text-sm font-semibold mb-1" style="color: var(--text-bright);">Bot detection</h3>
+						<p class="text-xs" style="color: var(--text-muted);">Automatic separation of real visitors from crawlers.</p>
+					</div>
+					<div class="welcome-feature">
+						<h3 class="text-sm font-semibold mb-1" style="color: var(--text-bright);">Lightweight script</h3>
+						<p class="text-xs" style="color: var(--text-muted);">Under 5 KB. No impact on page load performance.</p>
+					</div>
+					<div class="welcome-feature">
+						<h3 class="text-sm font-semibold mb-1" style="color: var(--text-bright);">Real-time data</h3>
+						<p class="text-xs" style="color: var(--text-muted);">See visitors on your site right now, updated live.</p>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}
+
+// ContentContainer renders the main content area
+templ ContentContainer() {
+	<div class="dashboard-update-bar"><span id="dashboard-update-status" role="status" aria-live="polite">Loading analytics…</span></div>
+	<div id="content" receiver="content" accepts="inner text" class="animate-fade-in">
+		<div class="loading-state">
+			<div class="inline-block animate-spin rounded-full h-8 w-8" style="border-bottom: 2px solid var(--accent);"></div>
+			<p class="mt-2" style="color: var(--text-faint);">Loading...</p>
+		</div>
+	</div>
+}
+
+// PublicLayout renders a minimal layout for public dashboards (no auth, no site management)
+templ PublicLayout(title string, siteName string, siteID string, siteType string, baseURL string, version string, commit string, deployDate string) {
+	<!DOCTYPE html>
+	<html lang="en" data-theme="nanolytica">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ title }</title>
+			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
+			@ThemeScript()
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<script src="/static/js/talkdom.js"></script>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+			<meta name="dashboard-base" content={ baseURL }/>
+			<meta name="public-mode" content="true"/>
+			<meta name="chart-metrics" content="views"/>
+			<meta name="user-timezone" content=""/>
+		</head>
+		<body class="auth-body public-analytics-body min-h-screen" x-data>
+			<main class="public-analytics-main p-6">
+				<div class="flex items-center justify-between mb-6">
+					<a href="/" class="flex items-center gap-x-3" style="text-decoration: none; color: inherit;">
+						<div class="w-8 h-8 bg-yellow-500 rounded-2xl flex items-center justify-center text-zinc-950 font-bold text-2xl leading-none pt-0.5">N</div>
+						<span class="text-3xl font-semibold tracking-tighter" style="font-family: 'Space Grotesk', sans-serif; color: var(--text-bright);">nanolytica</span>
+					</a>
+					<span class="text-sm" style="color: var(--text-tertiary);">Public Dashboard</span>
+				</div>
+				<div class="site-headline" id="site-selector" data-sites={ publicSiteJSON(siteName, siteID, siteType) } data-combined-views="[]" data-current-site={ siteID }>
+					<h2 class="text-xl font-semibold heading-font" style="color: var(--text-bright);">{ siteName }</h2>
+					<p class="text-xs mt-1" style="color: var(--text-faint);">{ siteID }</p>
+				</div>
+				@PublicTabSelector()
+				{ children... }
+			</main>
+			<footer class="mt-12" style="border-top: 1px solid var(--border-light); padding: 2rem 1.5rem;">
+				<div class="max-w-6xl mx-auto flex flex-col md:flex-row justify-between items-center gap-y-4 text-xs" style="color: var(--text-ghost);">
+					<div>Powered by Nanolytica</div>
+					<div style="font-family: monospace; color: var(--text-faint);">
+						{ version } ({ commit })
+						if deployDate != "" {
+							{ " " + deployDate }
+						}
+					</div>
+					<div>Privacy-first analytics</div>
+				</div>
+			</footer>
+			<script src={ "/static/js/alpine.min.js?v=" + version }></script>
+			<script src={ "/static/js/dashboard.min.js?v=" + version }></script>
+		</body>
+	</html>
+}
+
+// PublicTabSelector renders the tab navigation for public dashboards (no setup tab)
+templ PublicTabSelector() {
+	<div class="mb-6" id="tab-selector" style="border-bottom: 1px solid var(--border-light);">
+		<div class="flex gap-1">
+			<button @click="$store.dash.switchTab('visitors')" :class="{ 'active': $store.dash.tab === 'visitors' }" class="tab-btn">Visitors</button>
+			<button @click="$store.dash.switchTab('bots')" :class="{ 'active': $store.dash.tab === 'bots' }" class="tab-btn">Bots &amp; Crawlers</button>
+			<button @click="$store.dash.switchTab('insights')" :class="{ 'active': $store.dash.tab === 'insights' }" class="tab-btn">Insights</button>
+			<button @click="$store.dash.switchTab('reports')" :class="{ 'active': $store.dash.tab === 'reports' }" class="tab-btn">Reports</button>
+			<button @click="$store.dash.switchTab('docs')" :class="{ 'active': $store.dash.tab === 'docs' }" class="tab-btn">Docs</button>
+		</div>
+	</div>
+}

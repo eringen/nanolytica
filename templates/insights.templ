@@ -1,0 +1,527 @@
+package templates
+
+import "fmt"
+
+// InsightsSubNav renders the secondary pill navigation within the Insights tab
+templ InsightsSubNav(active string) {
+	<div class="insight-sub-nav" id="insight-sub-nav">
+		<button type="button" class={ "insight-sub-btn", templ.KV("active", active == "journey") }
+			@click="$store.dash.switchInsightSub('journey')">Journey</button>
+		<button type="button" class={ "insight-sub-btn", templ.KV("active", active == "funnels") }
+			@click="$store.dash.switchInsightSub('funnels')">Funnels</button>
+		<button type="button" class={ "insight-sub-btn", templ.KV("active", active == "goals") }
+			@click="$store.dash.switchInsightSub('goals')">Goals</button>
+		<button type="button" class={ "insight-sub-btn", templ.KV("active", active == "retention") }
+			@click="$store.dash.switchInsightSub('retention')">Retention</button>
+		<button type="button" class={ "insight-sub-btn", templ.KV("active", active == "sessions") }
+			@click="$store.dash.switchInsightSub('sessions')">Sessions</button>
+		<button type="button" class={ "insight-sub-btn", templ.KV("active", active == "performance") }
+			@click="$store.dash.switchInsightSub('performance')">Performance</button>
+	</div>
+}
+
+// InsightsJourneyFragment renders the journey/path flow view
+templ InsightsJourneyFragment(data *JourneyViewModel) {
+	@InsightsSubNav("journey")
+	<div class="section-card">
+		<h3 class="section-title">Page Flow</h3>
+		if len(data.Transitions) == 0 {
+			<p class="empty-state">No journey data available for this period.</p>
+		} else {
+			<div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+				<div>
+					<h4 class="subsection-title">Entry Pages</h4>
+					<div class="stat-list">
+						for _, p := range data.EntryPages {
+							<div class="stat-list-row">
+								<span class="stat-list-name" title={ p.Path }>{ p.Path }</span>
+								<span class="stat-list-value">{ formatNumber(p.Views) }</span>
+							</div>
+						}
+					</div>
+				</div>
+				<div>
+					<h4 class="subsection-title">Top Transitions</h4>
+					<div class="stat-list">
+						for _, t := range data.Transitions {
+							<div class="journey-transition">
+								<span class="journey-src" title={ t.Source }>{ t.Source }</span>
+								<span class="journey-arrow">
+									<svg width="16" height="10" viewBox="0 0 16 10" fill="none"><path d="M1 5h14M11 1l4 4-4 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+								</span>
+								<span class="journey-dst" title={ t.Target }>{ t.Target }</span>
+								<span class="stat-list-value">{ formatNumber(t.Count) }</span>
+							</div>
+						}
+					</div>
+				</div>
+				<div>
+					<h4 class="subsection-title">Exit Pages</h4>
+					<div class="stat-list">
+						for _, p := range data.ExitPages {
+							<div class="stat-list-row">
+								<span class="stat-list-name" title={ p.Path }>{ p.Path }</span>
+								<span class="stat-list-value">{ formatNumber(p.Views) }</span>
+							</div>
+						}
+					</div>
+				</div>
+			</div>
+		}
+	</div>
+}
+
+// InsightsFunnelsFragment renders the funnel analysis view
+templ InsightsFunnelsFragment(funnels []FunnelDefinitionVM, activeResult *FunnelViewModel, siteID string, csrfToken string) {
+	@InsightsSubNav("funnels")
+	<div class="section-card">
+		<div class="flex items-center justify-between mb-4">
+			<h3 class="section-title" style="margin: 0;">Funnels</h3>
+			if CanEditTeam(ctx) {
+				<button
+					type="button"
+					class="btn-primary btn-sm"
+					id="funnel-create-btn"
+					@click={ fmt.Sprintf("document.getElementById('funnel-modal').classList.add('show')") }
+				>New Funnel</button>
+			}
+		</div>
+		if len(funnels) == 0 && activeResult == nil {
+			<p class="empty-state">No funnels defined yet.</p>
+		} else {
+			<div class="funnel-list mb-4">
+				for _, f := range funnels {
+					<button
+						type="button"
+						class={ "funnel-pill", templ.KV("active", activeResult != nil && activeResult.ID == f.ID) }
+						@click={ fmt.Sprintf("$store.dash.selectFunnel('%s')", f.ID) }
+					>{ f.Name }</button>
+				}
+			</div>
+			if activeResult != nil {
+				<div class="funnel-result">
+					for i, step := range activeResult.Steps {
+						<div class="funnel-step">
+							<div class="funnel-step-label">
+								<span class="funnel-step-num">{ fmt.Sprintf("%d", i+1) }</span>
+								if step.Label != "" {
+									<span>{ step.Label }</span>
+								} else {
+									<span>{ step.Path }</span>
+								}
+							</div>
+							<div class="funnel-bar-wrapper">
+								<div class="funnel-bar" style={ fmt.Sprintf("width: %.1f%%", step.Rate) }></div>
+							</div>
+							<div class="funnel-step-stats">
+								<span class="funnel-visitors">{ formatNumber(step.Visitors) }</span>
+								<span class="funnel-rate">{ fmt.Sprintf("%.1f%%", step.Rate) }</span>
+								if step.DropOff > 0 {
+									<span class="funnel-dropoff">{ fmt.Sprintf("-%d", step.DropOff) }</span>
+								}
+							</div>
+						</div>
+					}
+				</div>
+			}
+		}
+	</div>
+	if CanEditTeam(ctx) {
+		@FunnelBuilderModal(siteID, csrfToken)
+	}
+}
+
+// FunnelBuilderModal renders the modal for creating funnels
+templ FunnelBuilderModal(siteID string, csrfToken string) {
+	<div id="funnel-modal" class="modal-backdrop" @click.self="this.classList.remove('show')" @keydown.escape.window="document.getElementById('funnel-modal')?.classList.remove('show')">
+		<div class="modal-card" style="max-width: 32rem;">
+			<h3 class="text-lg font-semibold mb-4 heading-font">Create Funnel</h3>
+			<form id="funnel-form" @submit.prevent={ fmt.Sprintf("$store.dash.createFunnel('%s', '%s')", siteID, csrfToken) }>
+				<div class="mb-3">
+					<label class="text-sm font-medium mb-1 block" style="color: var(--text-secondary);">Name</label>
+					<input type="text" name="funnel_name" class="input-field" placeholder="e.g. Signup flow" required autocomplete="off"/>
+				</div>
+				<div id="funnel-steps-container">
+					<label class="text-sm font-medium mb-1 block" style="color: var(--text-secondary);">Steps (page paths)</label>
+					<div class="funnel-step-input mb-2">
+						<input type="text" name="step_path" class="input-field" placeholder="/pricing" required autocomplete="off"/>
+					</div>
+					<div class="funnel-step-input mb-2">
+						<input type="text" name="step_path" class="input-field" placeholder="/signup" required autocomplete="off"/>
+					</div>
+				</div>
+				<button type="button" class="btn-secondary btn-sm mb-4" @click="let c=document.getElementById('funnel-steps-container'); let d=document.createElement('div'); d.className='funnel-step-input mb-2'; d.innerHTML='<input type=&quot;text&quot; name=&quot;step_path&quot; class=&quot;input-field&quot; placeholder=&quot;/next-step&quot; required autocomplete=&quot;off&quot;/>'; c.appendChild(d)">+ Add step</button>
+				<div class="flex justify-end gap-2">
+					<button type="button" class="btn-cancel" @click="document.getElementById('funnel-modal').classList.remove('show')">Cancel</button>
+					<button type="submit" class="btn-confirm">Create</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}
+
+// InsightsRetentionFragment renders the retention cohort grid
+templ InsightsRetentionFragment(data *RetentionViewModel) {
+	@InsightsSubNav("retention")
+	<div class="section-card">
+		<div class="flex items-center justify-between mb-4">
+			<h3 class="section-title" style="margin: 0;">Retention</h3>
+			<div class="flex gap-1">
+				<button type="button" class={ "insight-sub-btn btn-sm", templ.KV("active", data.Granularity == "week") }
+					@click="$store.dash.setRetentionGranularity('week')">Weekly</button>
+				<button type="button" class={ "insight-sub-btn btn-sm", templ.KV("active", data.Granularity == "month") }
+					@click="$store.dash.setRetentionGranularity('month')">Monthly</button>
+			</div>
+		</div>
+		if len(data.Cohorts) == 0 {
+			<p class="empty-state">No retention data available for this period.</p>
+		} else {
+			<div class="retention-grid-wrapper" tabindex="0" role="region" aria-label="Retention cohort table">
+				<table class="retention-grid">
+					<thead>
+						<tr>
+							<th class="retention-header">Cohort</th>
+							<th class="retention-header">Visitors</th>
+							for i := 0; i < data.MaxPeriods; i++ {
+								if data.Granularity == "week" {
+									<th class="retention-header">{ fmt.Sprintf("W%d", i) }</th>
+								} else {
+									<th class="retention-header">{ fmt.Sprintf("M%d", i) }</th>
+								}
+							}
+						</tr>
+					</thead>
+					<tbody>
+						for _, cohort := range data.Cohorts {
+							<tr>
+								<td class="retention-label">{ cohort.CohortDate }</td>
+								<td class="retention-size">{ formatNumber(cohort.Size) }</td>
+								for _, p := range cohort.Periods {
+									<td class={ "retention-cell", retentionCellClass(p.Rate) } title={ fmt.Sprintf("%.1f%% (%d visitors)", p.Rate, p.Visitors) }>
+										{ fmt.Sprintf("%.0f%%", p.Rate) }
+									</td>
+								}
+								for i := len(cohort.Periods); i < data.MaxPeriods; i++ {
+									<td class="retention-cell retention-empty"></td>
+								}
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	</div>
+}
+
+// InsightsSessionsFragment renders the session explorer list
+templ InsightsSessionsFragment(data *SessionListViewModel) {
+	@InsightsSubNav("sessions")
+	<div class="section-card">
+		<h3 class="section-title">Daily activity</h3>
+		<p class="section-description">Visits are grouped by visitor and UTC day, including repeat visits that day.</p>
+		if len(data.Sessions) == 0 {
+			<p class="empty-state">No sessions found for this period.</p>
+		} else {
+			<div class="session-list">
+				for _, s := range data.Sessions {
+					<div class="session-row" @click={ fmt.Sprintf("$store.dash.expandSession('%s')", s.SessionID) }>
+						<div class="session-row-main">
+							<span class="session-path">{ s.FirstPath }</span>
+							<span class="session-meta">{ s.Browser } &middot; { s.OS } &middot; { s.Device }</span>
+							if s.Country != "" {
+								<span class="session-meta">{ s.Country }</span>
+							}
+						</div>
+						<div class="session-row-stats">
+							<span class="session-pages">{ fmt.Sprintf("%d pages", s.PageCount) }</span>
+							<span class="session-duration">{ s.Duration }</span>
+							<span class="session-time">{ s.StartedAt }</span>
+						</div>
+					</div>
+					<div id={ "session-detail-" + s.SessionID } class="session-detail-slot" data-preserve-content receiver={ "session-detail-" + s.SessionID }></div>
+				}
+			</div>
+			if data.TotalPages > 1 {
+				<div class="pagination mt-4">
+					if data.Page > 1 {
+						<button type="button" class="btn-secondary btn-sm" @click={ fmt.Sprintf("$store.dash.loadSessionPage(%d)", data.Page-1) }>&larr; Prev</button>
+					}
+					<span class="pagination-info">{ fmt.Sprintf("Page %d of %d", data.Page, data.TotalPages) }</span>
+					if data.Page < data.TotalPages {
+						<button type="button" class="btn-secondary btn-sm" @click={ fmt.Sprintf("$store.dash.loadSessionPage(%d)", data.Page+1) }>Next &rarr;</button>
+					}
+				</div>
+			}
+		}
+	</div>
+}
+
+// InsightsSessionDetailFragment renders a single session timeline
+templ InsightsSessionDetailFragment(data *SessionDetailViewModel) {
+	<div class="session-timeline">
+		for _, e := range data.Events {
+			<div class="session-event">
+				<div class="session-event-path">{ e.Path }</div>
+				<div class="session-event-meta">
+					<span>{ e.Timestamp }</span>
+					if e.DurationSec > 0 {
+						<span>{ fmt.Sprintf("%ds", e.DurationSec) }</span>
+					}
+					if e.ScrollDepth > 0 {
+						<span>{ fmt.Sprintf("%d%% scroll", e.ScrollDepth) }</span>
+					}
+					if e.Referrer != "" && e.Referrer != "Direct" {
+						<span>from { e.Referrer }</span>
+					}
+				</div>
+			</div>
+		}
+	</div>
+}
+
+func retentionCellClass(rate float64) string {
+	switch {
+	case rate >= 75:
+		return "retention-cell-75"
+	case rate >= 50:
+		return "retention-cell-50"
+	case rate >= 25:
+		return "retention-cell-25"
+	case rate >= 10:
+		return "retention-cell-10"
+	default:
+		return "retention-cell-0"
+	}
+}
+
+func vitalScoreClass(score string) string {
+	switch score {
+	case "good":
+		return "vital-good"
+	case "needs-work":
+		return "vital-warn"
+	case "poor":
+		return "vital-poor"
+	default:
+		return ""
+	}
+}
+
+func formatCLS(v int) string {
+ if v < 0 { return "—" }
+	return fmt.Sprintf("%.2f", float64(v)/1000.0)
+}
+
+func formatMs(v int) string {
+ if v < 0 { return "—" }
+	if v >= 1000 {
+		return fmt.Sprintf("%.1fs", float64(v)/1000.0)
+	}
+	return fmt.Sprintf("%dms", v)
+}
+
+// WebVitalsFragment renders the Core Web Vitals performance section
+templ WebVitalsFragment(data WebVitalsViewModel) {
+	@InsightsSubNav("performance")
+	<section class="analytics-section" id="web-vitals-section">
+		<h3 class="section-title">Core Web Vitals</h3>
+		if data.LCP.Count == 0 && data.INP.Count == 0 && data.CLS.Count == 0 && data.FCP.Count == 0 && data.TTFB.Count == 0 {
+			<div class="empty-state">
+				<p>No web vitals data yet. Performance metrics are collected automatically from browsers that support them.</p>
+			</div>
+		} else {
+			<div class="vitals-grid">
+				if data.LCP.Count > 0 {
+					<div class={ "vital-card", vitalScoreClass(data.LCP.Score) }>
+						<div class="vital-name">LCP</div>
+						<div class="vital-desc">Largest Contentful Paint</div>
+						<div class="vital-value">{ formatMs(data.LCP.P75) }</div>
+						<div class="vital-meta">p75 &middot; { formatNumber(data.LCP.Count) } samples</div>
+					</div>
+				}
+				if data.INP.Count > 0 {
+					<div class={ "vital-card", vitalScoreClass(data.INP.Score) }>
+						<div class="vital-name">INP</div>
+						<div class="vital-desc">Interaction to Next Paint</div>
+						<div class="vital-value">{ formatMs(data.INP.P75) }</div>
+						<div class="vital-meta">p75 &middot; { formatNumber(data.INP.Count) } samples</div>
+					</div>
+				}
+				if data.CLS.Count > 0 {
+					<div class={ "vital-card", vitalScoreClass(data.CLS.Score) }>
+						<div class="vital-name">CLS</div>
+						<div class="vital-desc">Cumulative Layout Shift</div>
+						<div class="vital-value">{ formatCLS(data.CLS.P75) }</div>
+						<div class="vital-meta">p75 &middot; { formatNumber(data.CLS.Count) } samples</div>
+					</div>
+				}
+				if data.FCP.Count > 0 {
+					<div class={ "vital-card", vitalScoreClass(data.FCP.Score) }>
+						<div class="vital-name">FCP</div>
+						<div class="vital-desc">First Contentful Paint</div>
+						<div class="vital-value">{ formatMs(data.FCP.P75) }</div>
+						<div class="vital-meta">p75 &middot; { formatNumber(data.FCP.Count) } samples</div>
+					</div>
+				}
+				if data.TTFB.Count > 0 {
+					<div class={ "vital-card", vitalScoreClass(data.TTFB.Score) }>
+						<div class="vital-name">TTFB</div>
+						<div class="vital-desc">Time to First Byte</div>
+						<div class="vital-value">{ formatMs(data.TTFB.P75) }</div>
+						<div class="vital-meta">p75 &middot; { formatNumber(data.TTFB.Count) } samples</div>
+					</div>
+				}
+			</div>
+			if len(data.ByPage) > 0 {
+				<h4 class="subsection-title mt-6">By page</h4>
+				<div class="overflow-x-auto rounded-lg border" tabindex="0" role="region" aria-label="Page performance table" style="border-color: var(--bg-card-border);">
+					<table class="w-full text-sm">
+						<thead>
+							<tr style="border-bottom: 1px solid var(--bg-card-border);">
+								<th class="px-4 py-3 text-left font-medium" style="color: var(--text-muted);">Page</th>
+								<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">LCP</th>
+								<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">INP</th>
+								<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">CLS</th>
+								<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">FCP</th>
+								<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">TTFB</th>
+								<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">Visitors</th>
+							</tr>
+						</thead>
+						<tbody>
+							for _, p := range data.ByPage {
+								<tr style="border-bottom: 1px solid var(--bg-card-border);">
+									<td class="px-4 py-3 font-mono text-xs" style="color: var(--text);">{ p.Path }</td>
+									<td class="px-4 py-3 text-right" style="color: var(--text-secondary);">{ formatMs(p.LCP) }</td>
+									<td class="px-4 py-3 text-right" style="color: var(--text-secondary);">{ formatMs(p.INP) }</td>
+									<td class="px-4 py-3 text-right" style="color: var(--text-secondary);">{ formatCLS(p.CLS) }</td>
+									<td class="px-4 py-3 text-right" style="color: var(--text-secondary);">{ formatMs(p.FCP) }</td>
+									<td class="px-4 py-3 text-right" style="color: var(--text-secondary);">{ formatMs(p.TTFB) }</td>
+									<td class="px-4 py-3 text-right" style="color: var(--text);">{ formatNumber(p.Visitors) }</td>
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			}
+		}
+	</section>
+}
+
+// InsightsGoalsFragment renders the goals conversion view.
+templ InsightsGoalsFragment(data *GoalsViewModel) {
+	@InsightsSubNav("goals")
+	<div class="section-card">
+		<div class="flex items-center justify-between mb-4">
+			<h3 class="section-title" style="margin: 0;">Goals</h3>
+			if !data.Public && CanEditTeam(ctx) {
+				<button
+					type="button"
+					class="btn-primary btn-sm"
+					@click="document.getElementById('goal-modal').classList.add('show')"
+				>New Goal</button>
+			}
+		</div>
+		if len(data.Goals) == 0 {
+			<p class="empty-state">No goals defined. Create one to track conversions for pageviews or custom events.</p>
+		} else {
+			<div class="overflow-x-auto" tabindex="0" role="region" aria-label="Goal conversions table">
+				<table class="w-full text-sm">
+					<thead>
+						<tr style="border-bottom: 1px solid var(--bg-card-border);">
+							<th class="px-4 py-3 text-left font-medium" style="color: var(--text-muted);">Name</th>
+							<th class="px-4 py-3 text-left font-medium" style="color: var(--text-muted);">Kind</th>
+							<th class="px-4 py-3 text-left font-medium" style="color: var(--text-muted);">Rule</th>
+							<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">Completions</th>
+							<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">Unique</th>
+							<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">Conv. Rate</th>
+							<th class="px-4 py-3 text-right font-medium" style="color: var(--text-muted);">Revenue</th>
+							if !data.Public && CanEditTeam(ctx) {
+								<th class="px-4 py-3"></th>
+							}
+						</tr>
+					</thead>
+					<tbody>
+						for _, g := range data.Goals {
+							<tr style="border-bottom: 1px solid var(--bg-card-border);">
+								<td class="px-4 py-3 font-medium" style="color: var(--text);">{ g.Name }</td>
+								<td class="px-4 py-3" style="color: var(--text-secondary);">{ g.Kind }</td>
+								<td class="px-4 py-3 font-mono text-xs" style="color: var(--text-secondary);">{ g.Summary }</td>
+								<td class="px-4 py-3 text-right" style="color: var(--text);">{ formatNumber(g.Completions) }</td>
+								<td class="px-4 py-3 text-right" style="color: var(--text-secondary);">{ formatNumber(g.UniqueVisitors) }</td>
+								<td class="px-4 py-3 text-right" style="color: var(--text);">{ fmt.Sprintf("%.2f%%", g.ConversionRate) }</td>
+								<td class="px-4 py-3 text-right" style="color: var(--text);">
+									if g.RevenueTotal != nil {
+										{ fmt.Sprintf("%s %.2f", g.Currency, *g.RevenueTotal) }
+									} else {
+										<span style="color: var(--text-muted);">—</span>
+									}
+								</td>
+								if !data.Public && CanEditTeam(ctx) {
+									<td class="px-4 py-3 text-right">
+										<button
+											type="button"
+											class="btn-cancel btn-sm"
+											@click={ fmt.Sprintf("$store.dash.deleteGoal('%s', '%s')", g.ID, data.CsrfToken) }
+										>Delete</button>
+									</td>
+								}
+							</tr>
+						}
+					</tbody>
+				</table>
+			</div>
+		}
+	</div>
+	if !data.Public && CanEditTeam(ctx) {
+		@GoalBuilderModal(data.SiteID, data.CsrfToken)
+	}
+}
+
+// GoalBuilderModal renders the modal for creating goals.
+templ GoalBuilderModal(siteID string, csrfToken string) {
+	<div id="goal-modal" class="modal-backdrop"
+		x-data="{ kind: 'pageview' }"
+		@click.self="this.classList.remove('show')"
+		@keydown.escape.window="document.getElementById('goal-modal')?.classList.remove('show')">
+		<div class="modal-card" style="max-width: 32rem;">
+			<h3 class="text-lg font-semibold mb-4 heading-font">Create Goal</h3>
+			<form id="goal-form" @submit.prevent={ fmt.Sprintf("$store.dash.createGoal('%s', '%s')", siteID, csrfToken) }>
+				<div class="mb-3">
+					<label class="text-sm font-medium mb-1 block" style="color: var(--text-secondary);">Name</label>
+					<input type="text" name="goal_name" class="input-field" placeholder="e.g. Signup" required autocomplete="off"/>
+				</div>
+				<div class="mb-3">
+					<label class="text-sm font-medium mb-1 block" style="color: var(--text-secondary);">Kind</label>
+					<div class="flex gap-4">
+						<label class="flex items-center gap-2 text-sm">
+							<input type="radio" name="goal_kind" value="pageview" x-model="kind"/> Pageview
+						</label>
+						<label class="flex items-center gap-2 text-sm">
+							<input type="radio" name="goal_kind" value="event" x-model="kind"/> Custom event
+						</label>
+					</div>
+				</div>
+				<div class="mb-3" x-show="kind === 'pageview'">
+					<label class="text-sm font-medium mb-1 block" style="color: var(--text-secondary);">Path</label>
+					<input type="text" name="goal_path" class="input-field" placeholder="/signup" autocomplete="off"/>
+					<label class="text-sm font-medium mt-2 mb-1 block" style="color: var(--text-secondary);">Match</label>
+					<select name="goal_match_op" class="input-field">
+						<option value="eq">equals</option>
+						<option value="starts_with">starts with</option>
+						<option value="contains">contains</option>
+						<option value="regex">regex</option>
+					</select>
+				</div>
+				<div class="mb-3" x-show="kind === 'event'">
+					<label class="text-sm font-medium mb-1 block" style="color: var(--text-secondary);">Event name</label>
+					<input type="text" name="goal_event_name" class="input-field" placeholder="signup" autocomplete="off"/>
+					<p class="text-xs mt-1" style="color: var(--text-muted);">Revenue is summed from the event's optional <code>value</code> field.</p>
+				</div>
+				<div class="flex justify-end gap-2">
+					<button type="button" class="btn-cancel" @click="document.getElementById('goal-modal').classList.remove('show')">Cancel</button>
+					<button type="submit" class="btn-confirm">Create</button>
+				</div>
+			</form>
+		</div>
+	</div>
+}

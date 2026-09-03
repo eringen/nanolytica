@@ -1,0 +1,862 @@
+package templates
+
+// DocsFragment returns just the docs content for talkDOM swap into page-content
+templ DocsFragment() {
+	<section id="docs-top" class="docs-content min-h-screen pt-28 pb-24">
+		<div class="max-w-screen-lg mx-auto px-6">
+			<div class="mb-16">
+				<div class="text-yellow-400 font-medium tracking-widest text-sm">DOCUMENTATION</div>
+				<h1 class="text-6xl font-semibold tracking-tighter text-white mt-3" style="font-family: 'Space Grotesk', sans-serif;">Nanolytica Docs</h1>
+				<p class="mt-6 text-xl text-zinc-400 max-w-2xl">Everything you need to set up privacy-first analytics for your websites, mobile apps, smart TVs, and IoT devices.</p>
+			</div>
+			<!-- Table of Contents -->
+			<nav aria-label="Documentation contents" class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 mb-16">
+				<h2 class="text-lg font-semibold text-white mb-4">Contents</h2>
+				<div class="docs-toc">
+					<a href="#quick-start" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">1. Quick start</a>
+					<a href="#web-tracking" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">2. Web tracking</a>
+					<a href="#native-api" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">3. Native API &amp; SDKs</a>
+					<a href="#utm-tracking" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">4. UTM campaign tracking</a>
+					<a href="#dashboard" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">5. Dashboard</a>
+					<a href="#insights" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">6. Behavioral insights</a>
+					<a href="#filters" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">7. Advanced filters</a>
+					<a href="#web-vitals" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">8. Core Web Vitals</a>
+					<a href="#events-goals" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">9. Events &amp; goals</a>
+					<a href="#public-dashboards" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">10. Public dashboards</a>
+					<a href="#csv-export" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">11. CSV export</a>
+					<a href="#ai-reports" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">12. AI reports</a>
+					<a href="#privacy" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">13. Privacy &amp; data handling</a>
+					<a href="#teams" class="text-zinc-400 hover:text-yellow-400 transition-colors py-1">14. Teams &amp; permissions</a>
+				</div>
+			</nav>
+			<!-- Sections -->
+			<div class="space-y-20">
+				<!-- Quick Start -->
+				<div id="quick-start">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">1. Quick start</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>Set up your first site in four steps:</p>
+						<ol class="list-decimal list-inside space-y-3 text-zinc-400">
+							<li><strong class="text-zinc-200">Create an account</strong> &mdash; enter your name, email and password, then verify the six-digit code sent to your email. No credit card required.</li>
+							<li><strong class="text-zinc-200">Add a site</strong> &mdash; click "Add site" in the dashboard. Choose <strong>Website</strong> { "for" } web properties or <strong>Native App</strong> { "for" } mobile, TV, or IoT.</li>
+							<li><strong class="text-zinc-200">Install the tracker</strong> &mdash; { "for" } websites, add the script tag. { "For" } native apps, integrate the collect API. Both are shown in the Setup tab.</li>
+							<li><strong class="text-zinc-200">View your data</strong> &mdash; analytics start appearing within seconds. Real-time visitor count updates live via WebSocket.</li>
+						</ol>
+						<p>Working with colleagues? <a href="#teams" class="text-yellow-400 hover:text-yellow-300">Invite them to your team</a> to share analytics with Read only or Full access.</p>
+					</div>
+				</div>
+				<!-- Web Tracking -->
+				<div id="web-tracking">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">2. Web tracking</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>Add this script tag to every page you want to track:</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 font-mono text-sm text-emerald-300 overflow-x-auto">
+							&lt;script defer src="https://analytics.example.com/nanolytica.js" data-site-id="YOUR-SITE-UUID"&gt;&lt;/script&gt;
+						</div>
+						<p>Replace <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">YOUR-SITE-UUID</code> with your site's UUID from the dashboard Setup tab.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">What gets tracked</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Metric</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Description</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">Page views</td>
+										<td class="px-6 py-3">URL path of each page visited</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">Engagement time</td>
+										<td class="px-6 py-3">Active time on page (pauses when the tab is hidden or unfocused)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">Scroll depth</td>
+										<td class="px-6 py-3">Maximum scroll percentage reached (0&ndash;100)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">Referrer</td>
+										<td class="px-6 py-3">Where the visitor came from (cleaned domain)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">Screen size</td>
+										<td class="px-6 py-3">Viewport dimensions (e.g. 1920x1080)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">User agent</td>
+										<td class="px-6 py-3">Parsed into browser, OS, and device type</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">UTM params</td>
+										<td class="px-6 py-3">All 5 UTM parameters captured at document load and retained on its pageviews, updates and custom events</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">SPA support</h3>
+						<p>The script automatically detects single-page application navigations via the History API. Each virtual page change sends a new pageview. Duration tracking continues seamlessly across SPA transitions.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Script attributes</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Attribute</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Required</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Description</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">data-site-id</td>
+										<td class="px-6 py-3">Yes</td>
+										<td class="px-6 py-3">Your site's UUID</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">defer</td>
+										<td class="px-6 py-3">Recommended</td>
+										<td class="px-6 py-3">Load script without blocking page render</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+					</div>
+				</div>
+				<!-- Native App API -->
+				<div id="native-api">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">3. Native API &amp; SDKs</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>For mobile apps, smart TVs, IoT devices, and any platform with HTTP access, send JSON requests directly to the collect endpoint.</p>
+						<h3 id="sdks" class="text-xl font-semibold text-white mt-8 mb-3">Client SDKs</h3>
+						<p>Choose an SDK for screen views and custom events. Create a Native App site in Setup, copy its UUID, and configure the SDK with your Nanolytica instance's base URL. The SDK appends /api/collect; do not include that path in the endpoint. Set a generic app user agent such as MyApp/1.2.3 (Android 14), without account or device identifiers.</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead><tr class="border-b border-zinc-800 text-left"><th class="px-6 py-3 text-zinc-400 font-medium">SDK source</th><th class="px-6 py-3 text-zinc-400 font-medium">Requirements and setup</th></tr></thead>
+								<tbody>
+									<tr class="border-b border-zinc-800"><td class="px-6 py-3"><a href="https://github.com/Nanolytica/nanolytica-ios-sdk" class="text-yellow-400 hover:text-yellow-300">Swift / Apple platforms</a></td><td class="px-6 py-3">iOS 14+, macOS 11+, tvOS 14+. Add the SDK repository in Swift Package Manager and select the Nanolytica library. Call start, then pageview or track.</td></tr>
+									<tr class="border-b border-zinc-800"><td class="px-6 py-3"><a href="https://github.com/Nanolytica/nanolytica-android-sdk" class="text-yellow-400 hover:text-yellow-300">Android / Kotlin</a></td><td class="px-6 py-3">Android API 24+, Java 17. Include the source as a Gradle library module. Initialize with your application context; call pageview or install the optional ActivityAutoPageview helper.</td></tr>
+									<tr class="border-b border-zinc-800"><td class="px-6 py-3"><a href="https://github.com/Nanolytica/nanolytica-reactnative-sdk" class="text-yellow-400 hover:text-yellow-300">React Native</a></td><td class="px-6 py-3">React Native 0.72+. Build the source package with npm ci and npm run build, then install its local directory in your app. Call Nanolytica.init; the optional attachNavigation helper tracks route changes.</td></tr>
+									<tr class="border-b border-zinc-800"><td class="px-6 py-3"><a href="https://github.com/Nanolytica/nanolytica-golang-sdk" class="text-yellow-400 hover:text-yellow-300">Go</a></td><td class="px-6 py-3">Go 1.22+. Import github.com/Nanolytica/nanolytica-golang-sdk. Create a client with New, check its error, and defer Close to finish pending send attempts.</td></tr>
+									<tr><td class="px-6 py-3"><a href="https://github.com/Nanolytica/nanolytica-c-sdk" class="text-yellow-400 hover:text-yellow-300">C / POSIX</a></td><td class="px-6 py-3">C99, CMake, libcurl and pthreads. Build with CMake and link libnanolytica. Initialize a client, record pageviews or events, then flush and free it after callers stop.</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<p>Follow each source repository's README for installation and examples. Use a reviewed commit when pinning a source dependency; package-registry publication is separate from source availability.</p>
+						<h4 class="text-lg font-semibold text-white mt-6">Delivery and app lifecycle</h4>
+						<p>Queues are bounded and drop older pending events when full. Network errors and HTTP 408, 429 and 5xx responses use bounded retries; permanent validation failures are dropped. Flush waits for send attempts, not confirmation that analytics have reached the dashboard. Android flush returns false if it times out or delivery remains incomplete; Go Flush accepts a cancellation context.</p>
+						<p>Swift and Android can save pending events to app storage. React Native persistence requires an AsyncStorage-compatible adapter. Call persist when your app backgrounds. Mobile optOut clears pending and saved events and prevents further retries; requests already received cannot be recalled. Reinitializing clears the memory queue, and saved events are isolated by site and endpoint. Go and C applications control consent by deciding whether to initialize and send events. Restore your app’s consent choice before initializing or sending; the SDK opt-out flag itself is not persisted.</p>
+						<h4 class="text-lg font-semibold text-white mt-6">What these SDKs measure</h4>
+						<p>SDK calls record screen/page views and named events with optional properties and numeric values. They do not automatically measure engagement, scroll depth or Web Vitals. Swift, Android, React Native and Go accept campaign fields on pageviews; event attribution fields and engagement samples require the direct API. The C wrapper currently exposes basic pageviews and events. See the request fields below for integrations needing additional dimensions.</p>
+						<p>Use coarse screen names and properties, without personal information. The SDKs do not add persistent visitor IDs. Geography and anonymous visitor estimates use the network address of the sender: requests relayed by a backend describe that backend's connection, not the original visitor. For browser traffic, use the browser tracker. Buffered legacy SDK events receive the server arrival time, so offline replay can shift activity into a later period and retries can duplicate observations.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">HTTP API (direct)</h3>
+						<p>Send a screen view from any HTTP client. Use your analytics origin and the site UUID from Setup:</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 font-mono text-sm text-emerald-300 overflow-x-auto whitespace-pre">
+							POST /api/collect
+							Content-Type: application/json
+							&#123;
+							"site_id": "YOUR-SITE-UUID",
+							"path": "/home",
+							"referrer": "",
+							"user_agent": "MyApp/1.2.3 (iOS 17; iPhone)",
+							"screen_size": "390x844",
+							"duration_sec": 0,
+							"scroll_depth": 0
+							&#125;
+						</div>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Request fields</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Field</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Type</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Required</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Description</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">site_id</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">Yes</td>
+										<td class="px-6 py-3">UUID of your site</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">path</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Screen or page path (e.g. /home, /settings). Max 2048 UTF-8 bytes.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">referrer</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Traffic source or referring URL. Max 2048 UTF-8 bytes.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">user_agent</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">App identifier (e.g. MyApp/1.2.3). Parsed for app version. Max 512 UTF-8 bytes.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">screen_size</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Format: WIDTHxHEIGHT (e.g. 390x844)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">duration_sec</td>
+										<td class="px-6 py-3">int</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Engagement time in seconds. 0 for initial pageview, updated later. Max 86400.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">scroll_depth</td>
+										<td class="px-6 py-3">int</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Max scroll percentage (0&ndash;100)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_source</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Campaign source. Takes priority over referrer. Max 256 UTF-8 bytes.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_medium</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Campaign medium (e.g. email, cpc). Max 256 UTF-8 bytes.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_campaign</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Campaign name. Max 256 UTF-8 bytes.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_content</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Ad content identifier. Max 256 UTF-8 bytes.</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_term</td>
+										<td class="px-6 py-3">string</td>
+										<td class="px-6 py-3">No</td>
+										<td class="px-6 py-3">Paid keyword term. Max 256 UTF-8 bytes.</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Response codes</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Status</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Meaning</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-emerald-400">204 No Content</td>
+										<td class="px-6 py-3">Request processed; also returned for ignored requests, including Do Not Track and unknown sites. It does not confirm a database write.</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">400 Bad Request</td>
+										<td class="px-6 py-3">Validation error (invalid UUID, field too long, etc.)</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-red-400">429 Too Many Requests</td>
+										<td class="px-6 py-3">Collector or per-site rate limit exceeded</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<p>A <strong>503 Service Unavailable</strong> response means the collector could not queue the record. Respect <code>Retry-After</code> before retrying. Delivery is best-effort; retries can create duplicates.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Duration updates</h3>
+						<p>For a simple native integration, send the initial screen view with <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">duration_sec: 0</code>, then send one engagement record with the same path and the total active duration when the screen closes. Records without sample identifiers are counted independently; repeated cumulative updates can distort averages.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Site types</h3>
+						<p>When creating a site, choose Website or Native App. For Native App, select Mobile, TV or IoT:</p>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">Website</strong> &mdash; full dashboard with Sources, Scroll Depth, and all web metrics</li>
+							<li><strong class="text-zinc-200">Mobile App</strong> &mdash; Pages becomes Screens, Browsers becomes App Versions</li>
+							<li><strong class="text-zinc-200">TV App</strong> &mdash; same as mobile, optimized labels for smart TV apps</li>
+							<li><strong class="text-zinc-200">IoT Device</strong> &mdash; same as mobile, for embedded devices and kiosks</li>
+						</ul>
+						<p class="mt-2">Native app types hide web-only sections like Sources and Scroll Depth.</p>
+					</div>
+				</div>
+				<!-- UTM Tracking -->
+				<div id="utm-tracking">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">4. UTM campaign tracking</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>Nanolytica automatically captures all 5 standard UTM parameters from URL query strings:</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Parameter</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Example</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Purpose</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_source</td>
+										<td class="px-6 py-3 font-mono text-xs">newsletter</td>
+										<td class="px-6 py-3">Traffic source (merges with referrer)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_medium</td>
+										<td class="px-6 py-3 font-mono text-xs">email</td>
+										<td class="px-6 py-3">Marketing medium (email, cpc, social, etc.)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_campaign</td>
+										<td class="px-6 py-3 font-mono text-xs">spring_sale</td>
+										<td class="px-6 py-3">Campaign name or promotion</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_content</td>
+										<td class="px-6 py-3 font-mono text-xs">hero_cta</td>
+										<td class="px-6 py-3">Differentiates ad variations or links</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">utm_term</td>
+										<td class="px-6 py-3 font-mono text-xs">analytics+tool</td>
+										<td class="px-6 py-3">Paid search keyword</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Example tagged URL</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 font-mono text-sm text-emerald-300 overflow-x-auto break-all">
+							https://yoursite.com/pricing?utm_source=newsletter&amp;utm_medium=email&amp;utm_campaign=spring_sale
+						</div>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">How it works</h3>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">Document-level attribution</strong> &mdash; UTM parameters are captured once when the document loads and included on its pageviews, engagement updates and custom events. SPA route changes retain that attribution. A full document navigation captures parameters again; without parameters, the new document has no campaign attribution.</li>
+							<li><strong class="text-zinc-200">Source merging</strong> &mdash; <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">utm_source</code> takes priority over the document referrer. If present, it replaces the organic referrer in the Sources section.</li>
+							<li><strong class="text-zinc-200">Aliases</strong> &mdash; <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">ref</code> and <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">source</code> are recognized as aliases for <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">utm_source</code>.</li>
+							<li><strong class="text-zinc-200">Plus decoding</strong> &mdash; Raw + and %20 decode to spaces; %2B decodes to a literal plus. For example, C%2B%2B is reported as C++.</li>
+						</ul>
+						<p>Campaign values are limited to 256 UTF-8 bytes each. The browser omits oversized values and automatic properties so they cannot invalidate the whole event. Oversized page paths are grouped as /[oversized-path]. Native clients must respect the API limits.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Sources sub-tabs</h3>
+						<p>The dashboard Sources section provides 5 sub-tabs:</p>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">All</strong> &mdash; combined referrer + utm_source data</li>
+							<li><strong class="text-zinc-200">Medium</strong> &mdash; breakdown by utm_medium</li>
+							<li><strong class="text-zinc-200">Campaign</strong> &mdash; breakdown by utm_campaign</li>
+							<li><strong class="text-zinc-200">Content</strong> &mdash; breakdown by utm_content</li>
+							<li><strong class="text-zinc-200">Term</strong> &mdash; breakdown by utm_term</li>
+						</ul>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Filtering by UTM</h3>
+						<p>Use the filter bar buttons for <strong>Medium</strong> and <strong>Campaign</strong> to filter your entire dashboard by a specific UTM dimension. This lets you see exactly which pages, devices, countries, and other metrics are associated with a particular campaign.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Native app UTM</h3>
+						<p>For native apps, repeat the same campaign fields on the initial screen view, its engagement update and related custom events. Campaign filters apply to each record; omitting fields from an engagement update excludes it from that campaign’s duration report.</p>
+						<p>Send both of these payloads to /api/collect, replacing the site UUID:</p>
+						<pre class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 font-mono text-sm text-emerald-300 overflow-x-auto">
+							<code>
+								{ `Initial screen view:
+{"site_id":"YOUR-SITE-UUID","path":"/pricing","duration_sec":0,"utm_source":"newsletter","utm_campaign":"spring_sale"}
+
+Engagement update:
+{"site_id":"YOUR-SITE-UUID","path":"/pricing","duration_sec":30,"utm_source":"newsletter","utm_campaign":"spring_sale"}` }
+							</code>
+						</pre>
+					</div>
+				</div>
+				<!-- Dashboard -->
+				<div id="dashboard">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">5. Dashboard</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>The dashboard is your central view for all analytics data. It loads at <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">/dashboard/</code> after signing in.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Overview</h3>
+						<p>When you have multiple sites, the Overview tab shows all your sites at a glance with sparkline graphs and key metrics. Click any site to view its full dashboard.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Visitor stats</h3>
+						<p>The main chart shows unique visitors, total visits, and page views over time. Select time periods from Today, Yesterday, Last 7/30/90/180/365 days, or a custom date range. The dashboard uses the selected timezone, initially detected from your browser.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Real-time visitors</h3>
+						<p>A WebSocket connection pushes live visitor counts to the dashboard. The green counter updates automatically without polling or page refresh.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Dimension sections</h3>
+						<p>Below the chart, the dashboard breaks down your traffic by:</p>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">Pages</strong> &mdash; top pages by visitors (click to see per-page breakdown)</li>
+							<li><strong class="text-zinc-200">Sources</strong> &mdash; referrers and UTM data with sub-tabs</li>
+							<li><strong class="text-zinc-200">Countries</strong> &mdash; geo distribution with flag icons</li>
+							<li><strong class="text-zinc-200">Browsers</strong> &mdash; Chrome, Firefox, Safari, etc. (or App Versions for native)</li>
+							<li><strong class="text-zinc-200">OS</strong> &mdash; operating system breakdown</li>
+							<li><strong class="text-zinc-200">Devices</strong> &mdash; desktop, mobile, tablet</li>
+							<li><strong class="text-zinc-200">Screen Sizes</strong> &mdash; viewport dimensions</li>
+							<li><strong class="text-zinc-200">Scroll Depth</strong> &mdash; how far visitors scroll on average</li>
+						</ul>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Country tracking</h3>
+						<p>Countries are estimated from the visitor IP using a GeoIP database. The Locations section includes visits with a country match; private or unrecognized addresses may have no location. A missing country does not prevent the visit from being counted. Location data describes an approximate country, not a precise physical position.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Filtering</h3>
+						<p>Click any dimension value (e.g. a country name, a browser) to filter the entire dashboard by that value. Multiple filters can be combined with AND or OR logic. Active filters appear in the filter bar and can be cleared individually. See <a href="#filters" class="text-yellow-400 hover:underline">Advanced filters</a> { "for" } operator syntax.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Bot detection</h3>
+						<p>Nanolytica detects bots and crawlers using 55+ patterns (Googlebot, Bingbot, social media crawlers, monitoring tools, etc.). Bot traffic is tracked separately and shown in the Bots tab. It does not pollute your real visitor data.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Combined views</h3>
+						<p>Create a combined view in the site switcher, choose two or more sites, and give the view a name. Select that saved view to aggregate its web and native properties.</p>
+					</div>
+				</div>
+				<!-- Insights -->
+				<div id="insights">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">6. Behavioral insights</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>The Insights tab provides advanced behavioral analytics powered by the existing visits data. No additional tracking or configuration is needed.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Journey</h3>
+						<p>Visualizes the most common page-to-page transitions. Shows top entry pages (where visitors land first), top exit pages (where they leave), and the most frequent navigation paths between pages. Useful for understanding how visitors flow through your site.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Funnels</h3>
+						<p>Define multi-step conversion paths to track user progression and drop-off. For example:</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 font-mono text-sm text-zinc-300">
+							/pricing &rarr; /signup &rarr; /dashboard
+						</div>
+						<p class="mt-3">Funnels match ordered pageviews in SQLite within a 24-hour window. Each step must be visited in order by the same visitor. Drop-off rates and conversion percentages are shown for each step.</p>
+						<p>Create and manage funnels from the Insights tab. Funnel definitions are stored per-site and persist across sessions.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Retention</h3>
+						<p>A color-coded cohort grid showing what percentage of visitors return over time. Cohorts are grouped by the week or month of first visit. Each cell shows the return rate for that period.</p>
+						<p>High retention rates (darker colors) indicate strong engagement. Use this to measure the impact of content changes, campaigns, or product updates on visitor loyalty.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Sessions</h3>
+						<p>Browse individual visitor sessions with page-by-page timelines. Each session shows:</p>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li>Pages visited in order with timestamps</li>
+							<li>Time spent on each page</li>
+							<li>Scroll depth per page</li>
+							<li>Entry source and browser/device info</li>
+						</ul>
+						<p class="mt-2">Sessions group activity by a salted visitor identifier and UTC day. Visitor identifiers are derived from IP address and user agent, so shared networks or changes in either can affect counts.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Performance</h3>
+						<p>The Performance sub-tab shows Core Web Vitals data. See <a href="#web-vitals" class="text-yellow-400 hover:underline">Core Web Vitals</a> { "for" } full details.</p>
+					</div>
+				</div>
+				<!-- Advanced Filters -->
+				<div id="filters">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">7. Advanced filters</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>Every filterable dimension supports six comparison operators, expressed through a URL-safe prefix syntax that is fully backwards-compatible with plain exact-match filters.</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Operator</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">URL prefix</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Example</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Meaning</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">eq</td>
+										<td class="px-6 py-3 font-mono text-xs">(none)</td>
+										<td class="px-6 py-3 font-mono text-xs">Chrome</td>
+										<td class="px-6 py-3">Exact match (default)</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">neq</td>
+										<td class="px-6 py-3 font-mono text-xs">!</td>
+										<td class="px-6 py-3 font-mono text-xs">!Chrome</td>
+										<td class="px-6 py-3">Not equal</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">contains</td>
+										<td class="px-6 py-3 font-mono text-xs">~</td>
+										<td class="px-6 py-3 font-mono text-xs">~hrome</td>
+										<td class="px-6 py-3">Substring match</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">not_contains</td>
+										<td class="px-6 py-3 font-mono text-xs">!~</td>
+										<td class="px-6 py-3 font-mono text-xs">!~bot</td>
+										<td class="px-6 py-3">Does not contain</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">starts_with</td>
+										<td class="px-6 py-3 font-mono text-xs">^</td>
+										<td class="px-6 py-3 font-mono text-xs">^/blog</td>
+										<td class="px-6 py-3">Prefix match</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">regex</td>
+										<td class="px-6 py-3 font-mono text-xs">/pattern/</td>
+										<td class="px-6 py-3 font-mono text-xs">/^(Chrome|Firefox)$/</td>
+										<td class="px-6 py-3">RE2 regular expression</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Filterable dimensions</h3>
+						<p>All operators work across these 12 dimensions: <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">path</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">browser</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">os</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">device</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">referrer</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">screen_size</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">country</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">utm_source</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">utm_medium</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">utm_campaign</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">utm_content</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">utm_term</code>.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">AND / OR logic</h3>
+						<p>By default all active filters are combined with AND logic (visitor must match every filter). Add <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">?match=any</code> to the URL to switch to OR logic (visitor must match at least one filter).</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">URL examples</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 font-mono text-sm text-emerald-300 overflow-x-auto space-y-2">
+							<div># Exact match (default)</div>
+							<div>?browser=Chrome</div>
+							<div class="mt-2"># Exclude Chrome</div>
+							<div>?browser=!Chrome</div>
+							<div class="mt-2"># Path contains /blog</div>
+							<div>?path=~%2Fblog</div>
+							<div class="mt-2"># Chrome browser or mobile device</div>
+							<div>?browser=Chrome&amp;device=mobile&amp;match=any</div>
+						</div>
+					</div>
+				</div>
+				<!-- Core Web Vitals -->
+				<div id="web-vitals">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">8. Core Web Vitals</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>The Performance sub-tab under Insights shows real-user Core Web Vitals collected automatically from supporting browsers. No configuration required.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Collected metrics</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Metric</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Full name</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Good</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Needs work</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Poor</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">LCP</td>
+										<td class="px-6 py-3">Largest Contentful Paint</td>
+										<td class="px-6 py-3 text-emerald-400">&lt; 2.5 s</td>
+										<td class="px-6 py-3 text-yellow-400">2.5 – 4 s</td>
+										<td class="px-6 py-3 text-red-400">&gt; 4 s</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">INP</td>
+										<td class="px-6 py-3">Interaction to Next Paint</td>
+										<td class="px-6 py-3 text-emerald-400">&lt; 200 ms</td>
+										<td class="px-6 py-3 text-yellow-400">200 – 500 ms</td>
+										<td class="px-6 py-3 text-red-400">&gt; 500 ms</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">CLS</td>
+										<td class="px-6 py-3">Cumulative Layout Shift</td>
+										<td class="px-6 py-3 text-emerald-400">&lt; 0.1</td>
+										<td class="px-6 py-3 text-yellow-400">0.1 – 0.25</td>
+										<td class="px-6 py-3 text-red-400">&gt; 0.25</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">FCP</td>
+										<td class="px-6 py-3">First Contentful Paint</td>
+										<td class="px-6 py-3 text-emerald-400">&lt; 1.8 s</td>
+										<td class="px-6 py-3 text-yellow-400">1.8 – 3 s</td>
+										<td class="px-6 py-3 text-red-400">&gt; 3 s</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">TTFB</td>
+										<td class="px-6 py-3">Time to First Byte</td>
+										<td class="px-6 py-3 text-emerald-400">&lt; 800 ms</td>
+										<td class="px-6 py-3 text-yellow-400">800 ms – 1.8 s</td>
+										<td class="px-6 py-3 text-red-400">&gt; 1.8 s</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<p>Thresholds follow <a href="https://web.dev/vitals/" class="text-yellow-400 hover:underline" target="_blank" rel="noopener">Google's official Core Web Vitals guidelines</a>. Each metric card shows the p75 value (the 75th percentile) alongside the sample count for the selected period.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Per-page breakdown</h3>
+						<p>Below the summary cards, a table lists average vitals for each document pathname that has data. SPA route changes keep performance metrics associated with the original document; they do not measure a fresh document load. A back/forward-cache restore starts a new measurement lifetime.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Browser support</h3>
+						<p>Vitals are collected via the <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">PerformanceObserver</code> API. Unsupported browsers (e.g. Firefox for INP) simply send no data for that metric — the sample count will be zero and the card is hidden. Vitals are sent as separate cumulative updates when measurements change and when the page becomes hidden. Updates replace earlier samples in reports and do not add pageviews.</p>
+					</div>
+				</div>
+				<!-- Events & Goals -->
+				<div id="events-goals">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">9. Events &amp; goals</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>Track conversions beyond pageviews: fire custom events from any page, optionally attach props and a numeric <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">value</code>, then define goals to roll them up into completion rates and revenue.</p>
+						<p>Automatic outbound and download URLs contain origin and pathname only. Referrers contain origin only. Queries, fragments and credentials are removed. Cancelled clicks are excluded, including middle clicks; an accepted click does not confirm that a navigation or download completed. Avoid sensitive values in URL paths and in custom properties you supply explicitly.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Firing custom events</h3>
+						<p>The loaded tracking snippet exposes <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">window.Nanolytica.track()</code>. It remains callable without collecting data under Do Not Track, localhost and automation exclusions:</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 overflow-x-auto">
+							<pre class="text-sm text-zinc-300">
+								<code>
+									// simple event
+									Nanolytica.track('cta_click');
+									// event with custom props
+									Nanolytica.track('signup', &#123; plan: 'pro', source: 'pricing-page' &#125;);
+									// event with revenue (summed per-goal in the site currency)
+									Nanolytica.track('purchase', &#123; plan: 'pro' &#125;, &#123; value: 49.99 &#125;);
+								</code>
+							</pre>
+						</div>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">Event name</strong> &mdash; max 64 UTF-8 bytes, matches <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">^[a-zA-Z0-9_-]+$</code></li>
+							<li><strong class="text-zinc-200">Props</strong> &mdash; up to 10 key/value pairs; keys ≤ 64 UTF-8 bytes, values ≤ 256 UTF-8 bytes</li>
+							<li><strong class="text-zinc-200">Value</strong> &mdash; optional number; summed per goal { "for" } revenue reporting</li>
+							<li><strong class="text-zinc-200">Reserved prefix</strong> &mdash; names starting with <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">nanolytica_</code> are reserved { "for" } the built-in auto-tracking below</li>
+						</ul>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Auto-tracking (outbound, downloads, 404)</h3>
+						<p>Three click-and-page auto-events ship with the snippet. Opt in by adding <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">data-*</code> attributes to your script tag, or toggle them { "for" } each site under <strong>Setup → Auto-tracking</strong>:</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-5 overflow-x-auto">
+							<pre class="text-sm text-zinc-300">
+								<code>
+									&lt;script defer src="https://analytics.example.com/nanolytica.js" data-site-id="YOUR-UUID"
+									data-track-outbound data-track-downloads data-track-404&gt;&lt;/script&gt;
+								</code>
+							</pre>
+						</div>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden overflow-x-auto">
+							<table class="w-full text-sm">
+								<thead>
+									<tr class="border-b border-zinc-800 text-left">
+										<th class="px-6 py-3 text-zinc-400 font-medium">Attribute</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Event fired</th>
+										<th class="px-6 py-3 text-zinc-400 font-medium">Props</th>
+									</tr>
+								</thead>
+								<tbody class="text-zinc-300">
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">data-track-outbound</td>
+										<td class="px-6 py-3 font-mono text-xs">nanolytica_outbound</td>
+										<td class="px-6 py-3 text-xs">url, host</td>
+									</tr>
+									<tr class="border-b border-zinc-800/50">
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">data-track-downloads</td>
+										<td class="px-6 py-3 font-mono text-xs">nanolytica_file_download</td>
+										<td class="px-6 py-3 text-xs">url, ext</td>
+									</tr>
+									<tr>
+										<td class="px-6 py-3 font-mono text-xs text-yellow-400">data-track-404</td>
+										<td class="px-6 py-3 font-mono text-xs">nanolytica_404</td>
+										<td class="px-6 py-3 text-xs">path, referrer</td>
+									</tr>
+								</tbody>
+							</table>
+						</div>
+						<p class="text-xs text-zinc-500">Download-matching wins over outbound-matching to avoid double counts. 404 fires when the page contains <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">&lt;meta name="nanolytica-404" content="1"&gt;</code> — add that to your 404 template and the event fires on page load.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Goals</h3>
+						<p>Define goals from <strong>Insights → Goals</strong>. Two kinds:</p>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">Pageview</strong> &mdash; matches visitors whose visits hit a path. Match operators: <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">eq</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">starts_with</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">contains</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">regex</code>.</li>
+							<li><strong class="text-zinc-200">Event</strong> &mdash; matches visitors who fired a named event. Optional prop filters (<code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">eq</code> / <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">neq</code> / <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">contains</code>) narrow the match further.</li>
+						</ul>
+						<p>Each goal shows completions, unique visitors, conversion rate (denominator = period-filtered unique visitors), and — { "for" } events carrying a <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">value</code> — revenue total in the site&#39;s configured currency. Goals respect the dashboard period selector, timezone, and active filters.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Revenue currency</h3>
+						<p>Each site has a display currency (default <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">USD</code>) set under <strong>Setup → Revenue currency</strong>. Supported: USD, EUR, GBP, JPY, CAD, AUD, TRY, INR, BRL, CHF. There is no currency conversion — values are stored as-is and assumed to be in the site&#39;s currency.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Goals on public dashboards</h3>
+						<p>When public mode is enabled { "for" } a site, the Goals sub-view is read-only and visible on the public URL. Delete and &quot;New goal&quot; buttons are hidden; completion counts, conversion rates, and revenue totals render the same as the authenticated view.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">CSV export</h3>
+						<p>The dashboard CSV export gains a <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs"># Goal Completions</code> section listing each goal with its kind, completions, unique visitors, conversion rate, and revenue column header tagged with the site currency.</p>
+					</div>
+				</div>
+				<!-- Public Dashboards -->
+				<div id="public-dashboards">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">10. Public dashboards</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>Any site can be made publicly accessible via a shareable URL. Public dashboards show the same stats, charts, dimension breakdowns, and behavioral insights as the authenticated dashboard &mdash; without requiring login.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Enabling</h3>
+						<p>Toggle the "Public" switch in the site settings within the dashboard. This generates a public URL:</p>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6 font-mono text-sm text-emerald-300 overflow-x-auto">
+							https://analytics.example.com/public/YOUR-SITE-UUID
+						</div>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">What's included</h3>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li>Visitor chart with period selection</li>
+							<li>All dimension breakdowns (pages, sources, countries, browsers, etc.)</li>
+							<li>Behavioral insights (journey, retention, sessions)</li>
+							<li>CSV export</li>
+							<li>Dimension filtering</li>
+						</ul>
+						<p class="mt-2">Funnels are not available on public dashboards as they require site ownership to define.</p>
+					</div>
+				</div>
+				<!-- CSV Export -->
+				<div id="csv-export">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">11. CSV export</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>CSV exports use your selected interval, timezone and active filters. They include visitor totals, views per anonymous visitor, measurement coverage and traffic timing.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Understanding Visitors metrics</h3>
+						<p>Views per visitor divides pageviews by anonymous visitor estimates; it is not pages per visit. Measured engagement uses positive page-engagement samples, not session duration. Average scroll depth is not a percentage of visits reaching a threshold.</p>
+						<p>Page, source and country percentages use all views in the filtered interval. Other means results outside the top list; Unknown means no value was recorded. Traffic sources prefer campaign source over referrer, and Direct means no referrer attribution. Realtime remains site-wide and is based on sample timestamps.</p>
+						<p>The dashboard uses the available screen width, with navigation on the left on desktop and a Menu button on smaller screens. Site actions and date controls remain available. The trend is the first analytics panel and spans the full width, followed by headline metrics and the other panels. Audience and technology cards use wider rows, with up to three cards per row.</p>
+						<p>Period comparison, Traffic timing, Weekday and hour activity, and Measurement coverage start open. You can collapse each independently; your choices remain during dashboard refreshes. The compact Traffic sources card uses All, Medium, Campaign, Content and Term tabs. Use the arrow keys to switch tabs; the selected tab survives refreshes.</p>
+						<p>Period comparison shows current and previous values, changes and exact intervals. Green upward and red downward changes indicate numerical direction, not whether traffic quality improved. A zero baseline has no growth percentage; unavailable engagement samples are identified. Traffic timing shows leading hours, weekdays and dates in your timezone, plus averages weighted by covered hours or days. Partial periods and daylight-saving changes affect coverage; a traffic peak does not prove a campaign or holiday effect.</p>
+						<p>Trend charts show up to 100 equally sized time intervals for each selected period. Counts are totals per interval; engagement metrics are averages of measured samples. Drag the zoom slider or use Zoom in and Zoom out to request finer detail for that window, down to one-second intervals. Reset zoom restores the full period. Zoom preserves filters, comparison alignment and live updates, while headline totals keep the full selected period. Wheel scrolling continues to move the page.</p>
+						<p>Enable Compare previous period above the trend chart to show a dashed comparison line. Previous observations shift forward by the interval's elapsed duration into the current time intervals, so clock hours can differ across daylight-saving changes. Different units use separate axes. Missing measurements and future current buckets appear as gaps; recorded zeroes remain zero.</p>
+						<p>Weekday and hour activity has an interactive 7×24 heatmap colored by average views per covered hour, with totals and covered hours available on hover, tap, or arrow-key navigation. Expand View exact values for the full table. Partial hours are weighted, repeated daylight-saving hours count twice, and future time is excluded. A dash means no covered time. The heatmap fits phone screens; the exact-values table scrolls horizontally and the same values are included in CSV exports.</p>
+						<p>Measurement coverage shows country availability, page sample IDs and engagement updates among recorded observations. It does not estimate how much real-world traffic was missed, and page sample IDs do not identify people.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Included data</h3>
+						<p>The CSV export contains sections for each dimension:</p>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li>Pages (path, visitors, avg. time, avg. scroll depth)</li>
+							<li>Sources / Referrers (source, visitors)</li>
+							<li>UTM Medium, Campaign, Content, Term (when data exists)</li>
+							<li>Browsers, OS, Devices, Screen Sizes (name, visitors)</li>
+							<li>Countries (country, visitors)</li>
+						</ul>
+						<p class="mt-3">The file is named with your site name and the selected date range.</p>
+					</div>
+				</div>
+				<!-- AI Reports -->
+				<div id="ai-reports">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">12. AI reports</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>The <strong class="text-zinc-200">Reports</strong> tab summarizes a selected site and period with headline metrics, highlights and suggested next steps. The model runs <strong class="text-zinc-200">entirely in your browser</strong>. Analytics are not sent to an external AI service for report generation.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">How it works</h3>
+						<ol class="list-decimal list-inside space-y-2 text-zinc-400">
+							<li>The dashboard fetches a compact JSON snapshot of the period&#39;s stats from <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs text-yellow-400">/dashboard/api/report-data</code>.</li>
+							<li>Choose a Qwen3 model (Apache-2.0 license). <a href="https://webllm.mlc.ai/" class="text-yellow-400 hover:text-yellow-300" target="_blank">WebLLM</a> runs it on your GPU in a worker so the page remains responsive. Thinking mode is disabled for concise reports. The status badge shows WebGPU or WASM.</li>
+							<li>Tokens stream into the page as the model writes. The result can be exported as a PDF.</li>
+						</ol>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">First use</h3>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">Qwen3 4B &mdash; Quality:</strong> about 2.3 GB to download; roughly 3.4 GB of GPU memory with half-precision support.</li>
+							<li><strong class="text-zinc-200">Qwen3 1.7B &mdash; Balanced:</strong> about 1 GB to download; roughly 2 GB of GPU memory.</li>
+							<li><strong class="text-zinc-200">Qwen3 0.6B &mdash; Lightweight:</strong> about 400 MB to download; roughly 1.4 GB of GPU memory. Its CPU option uses a separate download of about 640 MB.</li>
+						</ul>
+						<p>The menu suggests a model using WebGPU support, reported device memory and estimated storage quota. These checks happen locally. Browsers cannot reliably report free GPU memory, so the suggestion is an estimate and you can override it. Your manual choice is remembered. The estimates above are base model requirements; longer reports need additional memory. GPU memory requirements are higher without half-precision support.</p>
+						<p>Click <strong class="text-zinc-200">Load model</strong> to download only your selection. An available-storage check runs first. Downloads are cached when possible, but cached models still need time to load. Clearing site data, private browsing or browser cache eviction can require another download. Chrome has no fixed 2 GB per-site limit; the applicable quota and physical free space depend on the device.</p>
+							<p>Without WebGPU, choose <strong class="text-zinc-200">Qwen3 0.6B</strong> to run on the CPU through <a href="https://github.com/ngxson/wllama" class="text-yellow-400 hover:text-yellow-300" target="_blank">Wllama</a>. If a GPU model fails to load, you can choose a smaller model or use the CPU button. CPU generation is slower; a fallback download only starts after you choose it.</p>
+						<p><a href="/local-ai-analytics" class="text-yellow-400 hover:text-yellow-300">Read the local AI walkthrough and try the public demo</a> before loading a model for your own data.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Generating a report</h3>
+						<ol class="list-decimal list-inside space-y-2 text-zinc-400">
+							<li>Select a single site and period. For custom dates, choose both dates and press Apply.</li>
+							<li>Switch to the <strong class="text-zinc-200">Reports</strong> tab and click <strong class="text-zinc-200">Generate report</strong>.</li>
+							<li>Watch the report stream with an Executive Summary, Key Metrics table, Key Insights and practical recommendations. Acquisition, content, conversion and audience sections appear when supported by the data. Sparse data produces a shorter report.</li>
+							<li>Click <strong class="text-zinc-200">Download PDF</strong> to export.</li>
+						</ol>
+						<p>Reports include pageview shares, views per visitor and the busiest hours, weekdays and dates in your dashboard timezone. Timing ranks total pageviews in the selected interval; partial days and unequal weekday coverage can affect the results. A standout date is a reason to check your campaign or event calendar, not proof that a holiday or campaign caused the traffic.</p>
+						<p>Reports distinguish observations, interpretations and hypotheses, suggest privacy-safe investigations, and explain measurement gaps before a short Bottom Line. Without comparison data, the metrics table shows current values only. Separate aggregate breakdowns cannot establish journeys or attribute conversions to sources. Recommendations favor existing aggregates, anonymous events and coarse segments, never fingerprinting or identifying visitors.</p>
+						<p>After loading a model, use Ask about your analytics to ask questions about the selected site, period, timezone and filters. No report generation is required. Each question loads fresh aggregate data and includes a limited amount of recent conversation for follow-ups. Changing the selection or model clears the conversation; Clear chat starts over manually. Chat stays in the current page and is not included in the report PDF. Questions and answers run locally, and limited or omitted data is not evidence of zero activity.</p>
+						<p class="mt-3">The prompt distinguishes pageviews from visitors, preserves metric units and excludes unsupported comparisons with prior periods. Large breakdowns are shortened to fit the model. Download and generation times depend on your connection, memory, device and selected model. Generated summaries may contain errors; check their claims against the dashboard before sharing.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Privacy guarantees</h3>
+						<ul class="list-disc list-inside space-y-2 text-zinc-400">
+							<li><strong class="text-zinc-200">No third-party API.</strong> No OpenAI, no Anthropic, no hosted LLM. The model runs locally using WebGPU or the CPU fallback.</li>
+							<li><strong class="text-zinc-200">No inference traffic.</strong> Analytics JSON comes from your dashboard. Model and runtime downloads contact external hosts; analytics is not sent to an inference service.</li>
+							<li><strong class="text-zinc-200">Cached locally.</strong> Model files are cached by the active runtime in browser storage. Clearing site data removes the local cache.</li>
+						</ul>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Browser requirements</h3>
+						<p>On iPhone and iPad, the smallest model is suggested and all three model choices remain available. WebGPU support depends on the browser; the smallest model also offers CPU mode. Memory pressure during loading or generation may reload the page, including in CPU mode. Browsers that do not report device memory also receive the smallest model suggestion. Available storage is not a measure of free working memory.</p>
+						<p>If an AI task is interrupted by a reload, reopening the same dashboard in the same tab returns to Reports with an explanation when session storage is available. The task is not restarted automatically. This recovery does not save generated text or chat.</p>
+						<p>After a caught error or interrupted task, open Last AI diagnostic in Reports and choose Copy diagnostic. It includes the model, runtime, task stage, browser version, context size and available capability readings. It excludes analytics, prompts, chat, account details and raw error text. Diagnostics stay in tab-local session storage and are not sent automatically. A reload or navigation can also interrupt a task, so an interrupted diagnostic is not proof of a crash or memory exhaustion.</p>
+						<p>Use a current browser with WebAssembly support and enough free memory for the model. WebGPU acceleration depends on the browser and device. The dashboard sets <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">Cross-Origin-Opener-Policy: same-origin</code> and <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">Cross-Origin-Embedder-Policy: require-corp</code> on authenticated pages so the browser permits SharedArrayBuffer for the WASM runtime &mdash; this is required for multi-threaded inference.</p>
+					</div>
+				</div>
+				<!-- Privacy -->
+				<div id="privacy">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6" style="font-family: 'Space Grotesk', sans-serif;">13. Privacy &amp; data handling</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>Nanolytica reduces the data needed to measure traffic. The visitor tracker and the signed-in dashboard have different storage needs.</p>
+						<p>Read the <a href="/privacy-architecture" class="text-yellow-400 hover:text-yellow-300">privacy architecture</a> covering the request-to-report flow, public sharing and deletion behavior.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Cookie-free visitor tracking</h3>
+						<p>The visitor tracker does not set cookies or use localStorage or sessionStorage. The dashboard uses cookies for sign-in and security, and browser storage for preferences and downloaded AI models.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Visitor identifiers</h3>
+						<p>Raw IP addresses are used for country lookup, then hashed with a per-site salt before analytics storage. A separate visitor identifier is derived from the IP address and user agent. The site salt does not rotate daily; daily session identifiers group activity by UTC date. These identifiers are pseudonymous and can link visits across days.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Do Not Track</h3>
+						<p>The browser tracker skips collection when Do Not Track is enabled. The collector also discards requests carrying <code class="bg-zinc-800 px-1.5 py-0.5 rounded">DNT: 1</code> and returns 204 No Content.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Keep sensitive values out of events</h3>
+						<p>Do not include names, email addresses, account IDs or secrets in page paths, campaign tags, event names or custom properties. Automatically collected outbound and download URLs exclude query strings, fragments and credentials, but path values and explicitly supplied properties still need care.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Data retention</h3>
+						<p>Analytics records default to a 365-day retention period. Set NANOLYTICA_RETENTION_DAYS to change it, or 0 to retain records indefinitely. SQLite cleanup runs in bounded batches. Account data, application logs and backups have separate storage lifecycles.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Your deployment</h3>
+						<p>Describe your analytics use in your privacy notice and review the data you send, access settings and retention practices. Cookie-free collection alone is not a guarantee that a deployment meets every privacy or consent requirement.</p>
+					</div>
+				</div>
+				<div id="teams">
+					<h2 class="text-3xl font-semibold tracking-tight text-white mb-6 heading-font">14. Teams &amp; permissions</h2>
+					<div class="space-y-4 text-zinc-300 leading-relaxed">
+						<p>A team is a shared workspace for sites, goals, funnels, and combined views. Membership applies to every current and future site in that team. Access is set per team, not per site; use separate teams when different groups need access to different sites.</p>
+						<p>Your account starts with a default team. Existing accounts keep their sites, tracking configuration, and analytics when teams are introduced. You can create more teams under <strong class="text-white">Settings → Team → Create a team</strong>.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Choose an access mode</h3>
+						<div class="bg-zinc-900 border border-zinc-800 rounded-2xl docs-table overflow-hidden" tabindex="0" role="region" aria-label="Team access modes">
+							<table class="w-full text-sm" style="min-width:0">
+								<thead><tr class="border-b border-zinc-800 text-left"><th scope="col" class="px-4 py-3 text-zinc-400 font-medium whitespace-nowrap">Access</th><th scope="col" class="px-6 py-3 text-zinc-400 font-medium">What members can do</th></tr></thead>
+								<tbody>
+									<tr class="border-b border-zinc-800/50"><th scope="row" class="px-4 py-3 text-left text-white font-medium whitespace-nowrap">Read only</th><td class="px-6 py-3">View analytics, reports, goals, funnels, and combined views; export data. Cannot change shared resources or manage members.</td></tr>
+									<tr><th scope="row" class="px-4 py-3 text-left text-white font-medium whitespace-nowrap">Full access</th><td class="px-6 py-3">Everything in Read only, plus create, edit, and delete sites, goals, funnels, and combined views; change site settings; invite people and change or remove non-owner members.</td></tr>
+								</tbody>
+							</table>
+						</div>
+						<p>Each team also has one <strong class="text-white">owner</strong> with Full access. Only the owner can transfer ownership or delete the team. The owner cannot be removed or demoted. Ownership is separate from the two access modes offered when inviting someone.</p>
+						<p>Members manage their own profile, password, and personal preferences regardless of their team access mode.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Invite someone by email</h3>
+						<ol class="list-decimal list-inside space-y-3 text-zinc-400">
+							<li>Select the team in the dashboard, then open <strong class="text-zinc-200">Settings → Team</strong>. You need Full access or ownership to send invitations.</li>
+							<li>Enter the person's email address, choose <strong class="text-zinc-200">Read only</strong> or <strong class="text-zinc-200">Full access</strong>, and select <strong class="text-zinc-200">Send invitation</strong>.</li>
+							<li>The recipient opens the email link and signs in with the invited email address. New users can register and verify their email before returning to the invitation.</li>
+							<li>The recipient selects <strong class="text-zinc-200">Accept invitation</strong> to join. Opening the link alone does not add them to the team.</li>
+						</ol>
+						<p>Invitations expire after seven days and require a matching verified email address. Under <strong class="text-white">Pending invitations</strong>, choose <strong class="text-white">Resend</strong> { "for" } a fresh link or <strong class="text-white">Revoke</strong> to cancel. Resending invalidates the previous link. If you are signed in with a different email address, sign out and use the invited account.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Switch teams and manage access</h3>
+						<p>Use the <strong class="text-white">Team</strong> selector in the dashboard to switch workspaces. Your access can differ between teams, and separate browser tabs can use different teams.</p>
+						<p>Owners and Full-access members can change a non-owner's access mode under <strong class="text-white">Members</strong> and select <strong class="text-white">Save</strong>, or select <strong class="text-white">Remove</strong> to end their access. Removing a member does not delete their personal account or the team's shared resources.</p>
+						<h3 class="text-xl font-semibold text-white mt-8 mb-3">Leave, transfer ownership, or delete</h3>
+						<p>Non-owner members can select <strong class="text-white">Leave team</strong> in Team settings. A new invitation is needed to return. Owners must transfer ownership to another member before leaving; the former owner remains a Full-access member after the transfer.</p>
+						<p>The owner can open <strong class="text-white">Ownership and team deletion</strong> to transfer ownership or delete the team. Deletion requires the team name and the owner's current password. It permanently removes the team, sites, goals, funnels, combined views, and invitations, and stops tracking for those sites. Members keep their personal accounts. Historical analytics remain in storage until the existing retention period expires.</p>
+						<p>Deleting your personal account does not delete shared team data. Before deleting your account, transfer ownership or explicitly delete every team you own.</p>
+					</div>
+				</div>
+				<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+					<h2 class="text-2xl font-semibold text-white mb-3 heading-font">Not seeing new visits?</h2>
+					<p class="text-zinc-400 leading-relaxed">Check that the script URL and site UUID match the Setup tab. The browser tracker skips localhost, automation and Do Not Track visits. Inspect the collect request for validation errors or rate limits. If visits appear but countries are empty, ask the deployment administrator to check the GeoIP database and trusted-proxy configuration.</p>
+					<a href="#web-tracking" class="inline-flex items-center gap-x-2 mt-4 text-yellow-400 hover:text-yellow-300 transition-colors font-medium">Review the tracking setup &rarr;</a>
+				</div>
+			</div>
+			<!-- Back to top -->
+			<div class="mt-20 pt-12 border-t border-zinc-800 text-center">
+				<a href="#docs-top" class="text-zinc-400 hover:text-yellow-400 transition-colors text-sm">Back to top</a>
+			</div>
+		</div>
+	</section>
+}
+
+// DocsPage renders the full documentation page with nav, canvas, footer
+templ DocsPage() {
+	<!DOCTYPE html>
+	<html lang="en" class="scroll-smooth">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Documentation - Nanolytica</title>
+			<meta name="description" content="Comprehensive documentation for Nanolytica. Learn how to set up privacy-first analytics for websites, mobile apps, smart TVs, and IoT devices."/>
+			<!-- Open Graph -->
+			<meta property="og:type" content="website"/>
+			<meta property="og:url" content="/documents"/>
+			<meta property="og:title" content="Documentation - Nanolytica"/>
+			<meta property="og:description" content="Comprehensive documentation for Nanolytica. Web tracking, native app API, UTM campaigns, behavioral insights, deployment, and privacy."/>
+			<meta property="og:site_name" content="Nanolytica"/>
+			<!-- Twitter -->
+			<meta name="twitter:card" content="summary"/>
+			<meta name="twitter:title" content="Documentation - Nanolytica"/>
+			<meta name="twitter:description" content="Comprehensive documentation for Nanolytica. Web tracking, native app API, UTM campaigns, behavioral insights, deployment, and privacy."/>
+			<link rel="canonical" href="/documents"/>
+			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="public-page text-zinc-200 font-sans overflow-x-clip" style="background:#0a0a0f; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;">
+			<canvas id="c" class="fixed inset-0" style="z-index:0"></canvas>
+			<script src="/static/js/hero.js"></script>
+			<!-- Navigation -->
+			@PublicNavigation(true)
+			<main id="page-content" tabindex="-1" receiver="page-content" class="relative" style="z-index:1">
+				@DocsFragment()
+			</main>
+			<!-- Footer -->
+			<footer class="bg-zinc-950 border-t border-zinc-900 py-12 relative" style="z-index:1">
+				<div class="max-w-screen-2xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-y-6 text-xs text-zinc-400">
+					<div>&copy; 2026 <a href="https://eringen.com" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-200">eringen.com</a> &bull; nanolytica self-hosted</div>
+					<div class="flex gap-x-8">
+						<a href="/login" class="hover:text-zinc-200">Sign in</a>
+						<a href="/register" class="hover:text-zinc-200">Register</a>
+					</div>
+					<div>Made for privacy</div>
+				</div>
+			</footer>
+			<script src="/static/js/talkdom.js"></script>
+			<script src="/static/js/mobile-menu.js"></script>
+			<script src="/static/js/smooth-scroll.js"></script>
+			<script src="/static/js/popstate-home.js"></script>
+		</body>
+	</html>
+}

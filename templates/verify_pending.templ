@@ -1,0 +1,69 @@
+package templates
+
+// VerifyPendingPage renders the standalone "please verify your email" screen
+// shown to newly registered users until they click the verification link.
+templ VerifyPendingPage(userEmail string, csrfToken string, verifyDeadline string, resent bool, resendError bool) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<meta name="robots" content="noindex, nofollow"/>
+			<title>Verify your email - Nanolytica</title>
+			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
+			@ThemeScript()
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="public-page text-zinc-200 font-sans overflow-x-clip" style="background:#0a0a0f; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;">
+			<canvas id="c" class="fixed inset-0" style="z-index:0"></canvas>
+			<script src="/static/js/hero.js"></script>
+			@PublicNav()
+			<main id="page-content" tabindex="-1" class="min-h-screen flex items-center justify-center pt-20 px-4 relative" style="z-index:1">
+				<div class="w-full max-w-md">
+					<div class="auth-card">
+						<div class="text-center mb-6">
+							<h1 class="text-2xl font-bold heading-font">Confirm your email</h1>
+							<p class="text-sm mt-2" style="color: var(--text-tertiary);">
+								We sent a verification link to
+							</p>
+							<p class="text-sm font-semibold mt-1" style="color: var(--text-bright);">{ userEmail }</p>
+						</div>
+						<p class="text-sm mb-4" style="color: var(--text-muted);">
+							Click the link in that email to activate your account and access your dashboard. The link is valid for 24 hours.
+						</p>
+						if verifyDeadline != "" {
+							<div class="auth-error">
+								Your account will be deleted in { verifyDeadline } unless verified.
+							</div>
+						}
+						if resent {
+							<div class="auth-success">
+								Verification email resent. Please check your inbox.
+							</div>
+						}
+						if resendError {
+							<div class="auth-error">
+								Could not resend the verification email. Please try again shortly.
+							</div>
+						}
+						<form method="POST" action="/dashboard/resend-verification" class="mb-3">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<button type="submit" class="auth-btn">Resend verification email</button>
+						</form>
+						<form method="POST" action="/logout" class="mt-2">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<button type="submit" class="auth-btn" style="background: transparent; color: var(--text-muted); border: 1px solid var(--border-light);">Sign out</button>
+						</form>
+						<p class="text-xs mt-4 text-center" style="color: var(--text-ghost);">
+							Wrong email? Sign out and register again with the correct address.
+						</p>
+					</div>
+					<p class="text-center text-xs mt-6" style="color: var(--text-ghost);">Privacy-first analytics</p>
+				</div>
+			</main>
+			<script src="/static/js/mobile-menu.js"></script>
+		</body>
+	</html>
+}

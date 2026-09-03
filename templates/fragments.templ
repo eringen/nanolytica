@@ -1,0 +1,1353 @@
+package templates
+
+import (
+	"encoding/json"
+	"fmt"
+	"strconv"
+)
+
+// SetupContent renders the setup tab content
+templ SetupContent(origin string, siteID string, siteName string, siteType string, platform string, isPublic bool, currency string, trackOutbound bool, trackDownloads bool, track404 bool) {
+	<div class="dashboard-setup-grid">
+		if CanEditTeam(ctx) {
+			<div class="dashboard-setup-controls">
+				@PublicDashboardToggle(origin, siteID, isPublic)
+				@SiteCurrencySetting(siteID, currency)
+				@SiteTrackingSetting(siteID, trackOutbound, trackDownloads, track404)
+			</div>
+		}
+		<div class="dashboard-setup-instructions">
+			@SetupFragment(origin, siteID, siteName, siteType, platform, trackOutbound, trackDownloads, track404)
+		</div>
+	</div>
+}
+
+// SiteTrackingSetting renders toggles for auto-tracking (outbound, downloads, 404).
+templ SiteTrackingSetting(siteID string, trackOutbound bool, trackDownloads bool, track404 bool) {
+	<div x-data={ fmt.Sprintf("{ outbound: %v, downloads: %v, notFound: %v, saved: false, saving: false }", trackOutbound, trackDownloads, track404) }>
+		<div class="section-card" style="margin-bottom: 1.5rem;">
+			<h2 class="text-base font-semibold" style="margin: 0 0 0.75rem;">Auto-tracking</h2>
+			<p class="text-sm" style="color: var(--text-muted); margin-bottom: 0.75rem;">Fire events automatically from the tracking script. Snippet updates below when you save.</p>
+			<label class="tracking-option">
+				<input type="checkbox" x-model="outbound" style="width: 16px; height: 16px; accent-color: var(--accent);"/>
+				<span>Outbound link clicks <span style="color: var(--text-muted);">— fires <code>nanolytica_outbound</code></span></span>
+			</label>
+			<label class="tracking-option">
+				<input type="checkbox" x-model="downloads" style="width: 16px; height: 16px; accent-color: var(--accent);"/>
+				<span>File downloads <span style="color: var(--text-muted);">— fires <code>nanolytica_file_download</code> on pdf/zip/csv/docx/…</span></span>
+			</label>
+			<label class="tracking-option">
+				<input type="checkbox" x-model="notFound" style="width: 16px; height: 16px; accent-color: var(--accent);"/>
+				<span>404 pages <span style="color: var(--text-muted);">— fires <code>nanolytica_404</code> when <code>&lt;meta name="nanolytica-404"&gt;</code> is present</span></span>
+			</label>
+			<div class="flex items-center gap-2">
+				<button
+					type="button"
+					class="btn-confirm"
+					:disabled="saving"
+					@click={ fmt.Sprintf(`
+					saving = true;
+					fetch('/dashboard/api/sites/tracking', {
+						method: 'PUT',
+						headers: { 'X-Team-ID': document.querySelector('meta[name=team-id]')?.content || '', 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' },
+						body: JSON.stringify({ site_id: '%s', track_outbound: outbound, track_downloads: downloads, track_404: notFound })
+					}).then(r => { saving = false; if (r.ok) { saved = true; setTimeout(() => saved = false, 1500); } });
+				`, siteID) }
+				>
+					<span x-show="!saved">Save tracking</span>
+					<span x-show="saved" x-cloak>Saved ✓</span>
+				</button>
+				<span class="text-xs" style="color: var(--text-muted);" x-show="saved" x-cloak>Re-copy the snippet below.</span>
+			</div>
+		</div>
+	</div>
+}
+
+// SiteCurrencySetting renders the per-site currency selector.
+templ SiteCurrencySetting(siteID string, currency string) {
+	<div x-data={ fmt.Sprintf("{ currency: '%s', saved: false }", currency) }>
+		<div class="section-card" style="margin-bottom: 1.5rem;">
+			<div class="flex items-center justify-between gap-4">
+				<div>
+					<h2 class="text-base font-semibold" style="margin: 0;">Revenue currency</h2>
+					<p class="text-sm mt-1" style="color: var(--text-muted);">Displayed on goal completions with a <code>value</code> field.</p>
+				</div>
+				<div class="flex items-center gap-2">
+					<select x-model="currency" class="input-field" style="width: auto;">
+						<option value="USD">USD — US Dollar</option>
+						<option value="EUR">EUR — Euro</option>
+						<option value="GBP">GBP — British Pound</option>
+						<option value="JPY">JPY — Japanese Yen</option>
+						<option value="CAD">CAD — Canadian Dollar</option>
+						<option value="AUD">AUD — Australian Dollar</option>
+						<option value="TRY">TRY — Turkish Lira</option>
+						<option value="INR">INR — Indian Rupee</option>
+						<option value="BRL">BRL — Brazilian Real</option>
+						<option value="CHF">CHF — Swiss Franc</option>
+					</select>
+					<button
+						type="button"
+						class="btn-confirm"
+						@click={ fmt.Sprintf(`
+						fetch('/dashboard/api/sites/currency', {
+							method: 'PUT',
+							headers: { 'X-Team-ID': document.querySelector('meta[name=team-id]')?.content || '', 'Content-Type': 'application/json', 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' },
+							body: JSON.stringify({ site_id: '%s', currency })
+						}).then(r => r.ok ? (saved = true, setTimeout(() => saved = false, 1500)) : null);
+					`, siteID) }
+					>
+						<span x-show="!saved">Save</span>
+						<span x-show="saved" x-cloak>Saved ✓</span>
+					</button>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+// PublicDashboardToggle renders the toggle for enabling/disabling the public dashboard
+templ PublicDashboardToggle(origin string, siteID string, isPublic bool) {
+	<div x-data={ fmt.Sprintf("{ isPublic: %v, saving: false, showConfirm: false, pendingState: false }", isPublic) }>
+		<div class="section-card" style="margin-bottom: 1.5rem;">
+			<div class="flex items-center justify-between">
+				<div>
+					<h2 class="text-base font-semibold" style="margin: 0;">Public Dashboard</h2>
+					<p class="text-sm mt-1" style="color: var(--text-muted);">Share a read-only view of your analytics</p>
+				</div>
+				<input
+					type="checkbox"
+					x-model="isPublic"
+					:disabled="saving"
+					style="width: 20px; height: 20px; cursor: pointer; accent-color: var(--accent);"
+					@change="pendingState = isPublic; showConfirm = true; isPublic = !isPublic"
+				/>
+			</div>
+			<div x-show="isPublic" x-cloak class="mt-3" style="border-top: 1px solid var(--border-light); padding-top: 0.75rem;">
+				<p class="text-xs mb-1" style="color: var(--text-tertiary);">Public URL:</p>
+				<div class="code-block flex items-center gap-2">
+					<code class="text-sm flex-1" style="word-break: break-all;">{ origin }/public/{ siteID }</code>
+					<button
+						type="button"
+						class="text-xs px-2 py-1 rounded"
+						style="background: var(--accent); color: var(--accent-fg);"
+						@click={ fmt.Sprintf("navigator.clipboard.writeText('%s/public/%s'); $el.textContent = 'Copied!'; setTimeout(() => $el.textContent = 'Copy', 1500)", origin, siteID) }
+					>Copy</button>
+				</div>
+			</div>
+		</div>
+		<!-- Confirmation modal (outside section-card to avoid overflow clipping) -->
+		<div x-show="showConfirm" x-cloak class="fixed inset-0 z-50 flex items-center justify-center" role="dialog" aria-modal="true" @keydown.escape.window="showConfirm = false">
+			<div class="absolute inset-0 modal-overlay" @click="showConfirm = false"></div>
+			<div class="relative modal-card" @click.stop style="max-width: 26rem;">
+				<template x-if="pendingState">
+					<div>
+						<h3 class="text-lg font-semibold mb-2 heading-font">Make dashboard public?</h3>
+						<p class="text-sm mb-4" style="color: var(--text-tertiary);">Anyone with the link will be able to see your analytics data for this site, including visitor counts, top pages, referrers, and device breakdowns.</p>
+						<p class="text-sm mb-4" style="color: var(--text-tertiary);">No personal or visitor-identifying data is exposed.</p>
+					</div>
+				</template>
+				<template x-if="!pendingState">
+					<div>
+						<h3 class="text-lg font-semibold mb-2 heading-font">Disable public dashboard?</h3>
+						<p class="text-sm mb-4" style="color: var(--text-tertiary);">The public link will stop working immediately. Anyone visiting it will see a 404 page.</p>
+					</div>
+				</template>
+				<div class="flex justify-end gap-2">
+					<button type="button" class="btn-cancel" @click="showConfirm = false">Cancel</button>
+					<button
+						type="button"
+						class="btn-confirm"
+						:disabled="saving"
+						@click={ fmt.Sprintf(`
+						saving = true;
+						fetch('/dashboard/api/sites/public', {
+							method: 'PUT',
+							headers: { 'X-Team-ID': document.querySelector('meta[name=team-id]')?.content || '', 'Content-Type': 'application/x-www-form-urlencoded', 'X-CSRF-Token': document.querySelector('meta[name=csrf-token]')?.content || '' },
+							body: 'site_id=%s&public=' + pendingState
+						}).then(r => r.json()).then(() => { isPublic = pendingState; saving = false; showConfirm = false; }).catch(() => { saving = false; showConfirm = false; });
+					`, siteID) }
+						x-text="pendingState ? 'Make public' : 'Disable'"
+					></button>
+				</div>
+			</div>
+		</div>
+	</div>
+}
+
+// StatsFragment renders the complete stats view as HTML fragment
+templ StatsFragment(stats *StatsViewModel, realtime int, periodDays int, hourly bool, monthly bool, realtimeMode bool, siteType string) {
+	if realtimeMode {
+		<div class="dashboard-analytics dashboard-analytics-realtime">
+			@RealtimeStatsGrid(stats, realtime, siteType)
+			@LatestPagesSection(stats.LatestPages, siteType)
+			@TopPagesSection(stats.TopPages, 1, topPagesTotalPages(stats.TotalPagePaths), stats.TotalPagePaths, siteType)
+			@DimensionStatsSections(stats.BrowserStats, stats.OSStats, stats.DeviceStats, stats.ReferrerStats, stats.ScreenSizeStats, stats.CountryStats, stats.UTMMediumStats, stats.UTMCampaignStats, stats.UTMContentStats, stats.UTMTermStats, siteType)
+		</div>
+	} else {
+		<div class="dashboard-analytics dashboard-analytics-history">
+			@FilterBar()
+			@ViewsChartSection(stats, hourly, monthly, siteType)
+			@StatsGridStats(stats, realtime, siteType)
+			@VisitorComparison(stats, siteType)
+			@TopPagesSection(stats.TopPages, 1, topPagesTotalPages(stats.TotalPagePaths), stats.TotalPagePaths, siteType)
+			if siteType != "native" {
+				@VisitorTiming(stats.Timing)
+				@VisitorActivityGrid(stats.Timing)
+			}
+			@VisitorCoverage(stats, siteType)
+			@DimensionStatsSections(stats.BrowserStats, stats.OSStats, stats.DeviceStats, stats.ReferrerStats, stats.ScreenSizeStats, stats.CountryStats, stats.UTMMediumStats, stats.UTMCampaignStats, stats.UTMContentStats, stats.UTMTermStats, siteType)
+			@LatestPagesSection(stats.LatestPages, siteType)
+		</div>
+	}
+}
+
+// RealtimeStatsGrid renders the stats grid for realtime mode
+templ RealtimeStatsGrid(stats *StatsViewModel, realtime int, siteType string) {
+	<div class="dashboard-stat-strip grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+		<div class="stat-card">
+			<h3>Observed visitors · 5min</h3>
+			<div class="value realtime-value">{ formatNumber(realtime) }</div>
+			<p class="text-xs" style="color: var(--text-muted);">Site-wide, independent of filters; based on recorded sample time.</p>
+		</div>
+		<div class="stat-card">
+			if siteType == "native" {
+				<h3>Events (5min)</h3>
+			} else {
+				<h3>Page Views (5min)</h3>
+			}
+			<div class="value">{ formatNumber(stats.TotalViews) }</div>
+		</div>
+		<div class="stat-card">
+			<h3>Avg. measured engagement</h3>
+			if stats.DurationSamples > 0 {
+				<div class="value">{ formatDuration(stats.AvgDuration) }</div>
+			} else {
+				<div class="value">—</div>
+			}
+		</div>
+		if siteType != "native" {
+			<div class="stat-card">
+				<h3>Avg. Scroll Depth</h3>
+				if stats.ScrollSamples > 0 {
+					<div class="value">{ formatScrollDepth(stats.AvgScrollDepth) }</div>
+				} else {
+					<div class="value">—</div>
+				}
+			</div>
+		}
+	</div>
+}
+
+// BotStatsFragment renders the complete bot stats view as HTML fragment
+templ BotStatsFragment(stats *BotStatsViewModel, periodDays int, hourly bool, monthly bool) {
+	<div class="dashboard-bots-grid">
+	@BotStatsGrid(stats)
+	@BotViewsChartSection(stats.DailyVisits, hourly, monthly, stats.ChartRange)
+	@TopBotsSection(stats.TopBots)
+	@BotTopPagesSection(stats.TopPages)
+	</div>
+}
+
+// StatsGridStats renders the main stat cards
+templ StatsGridStats(stats *StatsViewModel, realtime int, siteType string) {
+	<div class="dashboard-metrics-context">
+		<p class="text-xs mb-3" style="color: var(--text-muted); overflow-wrap:anywhere;">{ stats.RangeLabel }</p>
+		<p class="text-xs mb-4" style="color: var(--text-muted);">{ formatNumber(realtime) } observed visitors in the last 5 minutes · site-wide, independent of filters; based on recorded sample time.</p>
+		<div class={ "dashboard-stat-strip grid grid-cols-1 sm:grid-cols-2 gap-5 mb-8 " + statsGridCols(siteType) }>
+		<div class="stat-card">
+			<h3>Unique Visitors</h3>
+			<div class="stat-value-row">
+				<div class="value">{ formatNumber(stats.UniqueVisitors) }</div>
+			</div>
+			if stats.Previous != nil {
+				@MetricDelta(stats.UniqueVisitors, stats.Previous.UniqueVisitors, "")
+			}
+			<p class="text-xs" style="color: var(--text-muted);">Anonymous estimates, not verified people. Networks and browsers can merge or split observations.</p>
+		</div>
+		<div class="stat-card">
+			if siteType == "native" {
+				<h3>Events</h3>
+			} else {
+				<h3>Page Views</h3>
+			}
+			<div class="stat-value-row">
+				<div class="value">{ formatNumber(stats.TotalViews) }</div>
+			</div>
+			if stats.Previous != nil {
+				@MetricDelta(stats.TotalViews, stats.Previous.TotalViews, "")
+			}
+		</div>
+		<div class="stat-card">
+			if siteType == "native" {
+				<h3>Events per visitor</h3>
+			} else {
+				<h3>Views per visitor</h3>
+			}
+			<div class="value">{ ViewsPerVisitor(stats.TotalViews, stats.UniqueVisitors) }</div>
+			<p class="text-xs" style="color: var(--text-muted);">Per anonymous visitor estimate, not per visit.</p>
+		</div>
+		<div class="stat-card">
+			<h3>Avg. measured engagement</h3>
+			<div class="stat-value-row">
+				if stats.Coverage != nil && stats.Coverage.DurationSamples == 0 {
+					<div class="value">—</div>
+				} else {
+					<div class="value">{ formatDuration(stats.AvgDuration) }</div>
+				}
+			</div>
+			<p class="text-xs" style="color: var(--text-muted);">Positive page-engagement samples, not session duration.</p>
+			if stats.Previous != nil && stats.DurationSamples > 0 && stats.Previous.DurationSamples > 0 {
+				@MetricDelta(stats.AvgDuration, stats.Previous.AvgDuration, "s")
+			}
+			if stats.Coverage != nil {
+				<p class="text-xs" style="color: var(--text-muted);">{ formatNumber(stats.Coverage.DurationSamples) } measured samples</p>
+			}
+		</div>
+		if siteType != "native" {
+			<div class="stat-card">
+				<h3>Avg. Scroll Depth</h3>
+				<div class="stat-value-row">
+					if stats.ScrollSamples > 0 {
+						<div class="value">{ formatScrollDepth(stats.AvgScrollDepth) }</div>
+					} else {
+						<div class="value">—</div>
+					}
+				</div>
+				<p class="text-xs" style="color: var(--text-muted);">Average measured depth, not a percentage of visits.</p>
+				if stats.Previous != nil && stats.ScrollSamples > 0 && stats.Previous.ScrollSamples > 0 {
+					@MetricDelta(stats.AvgScrollDepth, stats.Previous.AvgScrollDepth, " pp")
+				}
+			</div>
+		}
+		</div>
+	</div>
+}
+
+// DeltaBadge renders a percentage change badge: green up-arrow for positive, red down-arrow for negative.
+templ DeltaBadge(delta int) {
+	if delta > 0 {
+		<span class="stat-delta up">&#x2191; { strconv.Itoa(delta) }%</span>
+	} else if delta < 0 {
+		<span class="stat-delta down">&#x2193; { strconv.Itoa(-delta) }%</span>
+	}
+}
+
+// BotStatsGrid renders the bot stats grid
+templ BotStatsGrid(stats *BotStatsViewModel) {
+	<div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5 mb-8">
+		<div class="stat-card bot-card">
+			<h3>Total Bot Visits</h3>
+			<div class="value">{ formatNumber(stats.TotalVisits) }</div>
+		</div>
+	</div>
+}
+
+// ViewsChartSection renders the views over time chart with metric selector
+templ ViewsChartSection(stats *StatsViewModel, hourly bool, monthly bool, siteType string) {
+	<div class="section-card dashboard-trend-panel">
+		<div class="chart-header">
+			<label for="chart-metric-select" class="sr-only">Chart metric</label>
+			<select id="chart-metric-select" class="chart-metric-select" @change="$store.dash.setMetric($el.value)" x-init="$el.value = $store.dash.metrics[0]">
+				if siteType == "native" {
+					<option value="views">Events</option>
+				} else {
+					<option value="views">Page Views</option>
+				}
+				<option value="visitors">Unique Visitors</option>
+				<option value="duration">Measured engagement (s)</option>
+				if siteType != "native" {
+					<option value="scroll">Avg Scroll Depth (%)</option>
+				}
+			</select>
+			<span class="chart-period-label">
+				if stats.ChartRange != "" {
+					Up to 100 time intervals
+				} else {
+					{ chartPeriodLabel(hourly, monthly) }
+				}
+			</span>
+			if stats.ComparisonChart != nil {
+				<label class="chart-comparison text-xs flex items-center gap-2"><input type="checkbox" :checked="$store.dash.compareChart" @change="$store.dash.setChartComparison($el.checked)"/> Compare previous period</label>
+			}
+			<div x-data="{ open: false }" @click.outside="open = false" class="chart-add-menu">
+				<button type="button" class="chart-add-btn" @click="open = !open" title="Add series" aria-label="Add chart series" :aria-expanded="open">
+					<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+						<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+					</svg>
+				</button>
+				<div x-show="open" x-cloak class="chart-add-dropdown">
+					if siteType == "native" {
+						<button type="button" @click="$store.dash.toggleMetric('views')" :class="{ 'active': $store.dash.metrics.includes('views') }">Events</button>
+					} else {
+						<button type="button" @click="$store.dash.toggleMetric('views')" :class="{ 'active': $store.dash.metrics.includes('views') }">Page Views</button>
+					}
+					<button type="button" @click="$store.dash.toggleMetric('visitors')" :class="{ 'active': $store.dash.metrics.includes('visitors') }">Unique Visitors</button>
+					<button type="button" @click="$store.dash.toggleMetric('duration')" :class="{ 'active': $store.dash.metrics.includes('duration') }">Measured engagement</button>
+					if siteType != "native" {
+						<button type="button" @click="$store.dash.toggleMetric('scroll')" :class="{ 'active': $store.dash.metrics.includes('scroll') }">Avg Scroll Depth</button>
+					}
+				</div>
+			</div>
+		</div>
+		if stats.ChartRange != "" {
+			<p class="chart-detail-help">Counts are per interval; engagement values are averages. Zoom in for finer detail. Dashboard totals keep the selected period.</p>
+		}
+		if stats.ComparisonChart != nil {
+			<p class="chart-comparison text-xs mb-3" x-show="$store.dash.compareChart">Dashed line: { stats.PreviousRange }. Shifted forward by the interval's elapsed duration onto the current time intervals. Clock hours can differ across daylight-saving changes. Gaps mean missing samples or future time; zero counts remain zero.</p>
+		} else if stats.Previous != nil {
+			<p class="chart-comparison text-xs mb-3">Chart comparison unavailable.</p>
+		}
+		if len(stats.DailyViews) == 0 {
+			<div class="loading-state">No data available</div>
+		} else {
+			<div
+				id="views-chart"
+				class="analytics-chart"
+				if siteType == "native" {
+					data-views-label="Events"
+				} else {
+					data-views-label="Page Views"
+				}
+				data-chart={ chartDataJSON(stats.DailyViews) }
+				data-chart-range={ stats.ChartRange }
+				data-chart-visitors={ chartDataJSON(stats.DailyUniqueVisitors) }
+				data-chart-duration={ chartDataJSON(stats.DailyAvgDuration) }
+				data-chart-scroll={ chartDataJSON(stats.DailyAvgScrollDepth) }
+				if stats.ComparisonChart != nil {
+					data-previous-chart={ chartDataJSON(stats.ComparisonChart.DailyViews) }
+					data-previous-chart-visitors={ chartDataJSON(stats.ComparisonChart.DailyUniqueVisitors) }
+					data-previous-chart-duration={ chartDataJSON(stats.ComparisonChart.DailyAvgDuration) }
+					data-previous-chart-scroll={ chartDataJSON(stats.ComparisonChart.DailyAvgScrollDepth) }
+				}
+			></div>
+		}
+	</div>
+}
+
+// BotViewsChartSection renders the bot views over time chart
+templ BotViewsChartSection(dailyVisits []DailyViewViewModel, hourly bool, monthly bool, chartRange string) {
+	<div class="section-card">
+		<h2>
+			if chartRange != "" {
+				Bot visits over time
+			} else {
+				{ botChartTitle(hourly, monthly) }
+			}
+		</h2>
+		if len(dailyVisits) == 0 {
+			<div class="loading-state">No data available</div>
+		} else {
+			<div id="bot-views-chart" data-chart-range={ chartRange } class="analytics-chart" data-chart={ chartDataJSON(dailyVisits) }></div>
+		}
+	</div>
+}
+
+// TopPagesSection renders the top pages with pagination
+templ TopPagesSection(pages []PageStatViewModel, currentPage int, totalPages int, totalPaths int, siteType string) {
+	<div class="section-card dashboard-top-pages" id="top-pages-section">
+		<div class="section-header">
+			if siteType == "native" {
+				<h2>Top Screens</h2>
+			} else {
+				<h2>Top Pages</h2>
+			}
+			if totalPaths > 0 {
+				<span class="section-count">{ formatNumber(totalPaths) } paths</span>
+			}
+		</div>
+		if len(pages) > 0 {
+			<p class="text-xs mb-3" style="color: var(--text-muted);">Percentages use all views in the filtered interval. Bars compare views with the largest row on this page.</p>
+			<div class="page-accordion">
+				for _, page := range pages {
+					@PageRow(page, maxPageViews(pages))
+				}
+			</div>
+			if totalPages > 1 {
+				<div class="pagination">
+					<button type="button" class="pagination-btn" disabled?={ currentPage <= 1 } @click={ fmt.Sprintf("$store.dash.loadTopPages(%d)", currentPage-1) }>
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M10 12L6 8L10 4" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+					</button>
+					<span class="pagination-info">{ fmt.Sprintf("%d / %d", currentPage, totalPages) }</span>
+					<button type="button" class="pagination-btn" disabled?={ currentPage >= totalPages } @click={ fmt.Sprintf("$store.dash.loadTopPages(%d)", currentPage+1) }>
+						<svg width="16" height="16" viewBox="0 0 16 16" fill="none"><path d="M6 4L10 8L6 12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+					</button>
+				</div>
+			}
+		} else {
+			<p class="empty-state">No page data available</p>
+		}
+	</div>
+}
+
+// BotTopPagesSection renders the top pages for bots
+templ BotTopPagesSection(pages []PageStatViewModel) {
+	if len(pages) > 0 {
+		<div class="section-card dashboard-top-pages">
+			<h2>Top Pages (Bot)</h2>
+			<div class="page-accordion">
+				for _, page := range pages {
+					@PageRow(page, maxPageViews(pages))
+				}
+			</div>
+		</div>
+	}
+}
+
+// PageRow renders a single page row with accordion breakdown
+templ PageRow(page PageStatViewModel, maxViews int) {
+	<div class="page-accordion-item" data-ui-key={ "page:" + page.Path }>
+		<button
+			type="button"
+			class="page-row"
+			data-page-path={ page.Path }
+			:aria-expanded="$store.dash._activeBreakdown === $el.dataset.pagePath"
+			:class={ "{ 'active': $store.dash._activeBreakdown === $el.dataset.pagePath }" }
+			@click={ "$store.dash.togglePageBreakdown($el.dataset.pagePath)" }
+		>
+			<span class="page-row-main">
+				<code class="code-inline" title={ page.Path }>{ page.Path }</code>
+				<span class="page-bar-track" aria-hidden="true"><span class="page-bar-fill" style={ fmt.Sprintf("width:%d%%", calculateWidth(page.Views, maxViews)) }></span></span>
+			</span>
+			<span class="page-row-count" aria-label={ fmt.Sprintf("%d views", page.Views) }>{ formatNumber(page.Views) }</span>
+			<span class="page-row-share" title="Share of all views in the filtered interval">
+				if page.Share != "" {
+					{ page.Share }
+				} else {
+					<span aria-label="Share unavailable">—</span>
+				}
+			</span>
+			<svg class="page-row-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none" aria-hidden="true">
+				<path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path>
+			</svg>
+		</button>
+		<div class="page-breakdown-container" data-preserve-content x-show={ "$store.dash._activeBreakdown === $el.previousElementSibling.dataset.pagePath" } x-cloak></div>
+	</div>
+}
+
+// PageBreakdownFragment renders the per-page breakdown panel
+templ PageBreakdownFragment(pb *PageBreakdownViewModel) {
+	<div class="page-breakdown" id="page-breakdown">
+		<div class="grid grid-cols-2 sm:grid-cols-4 gap-3 mb-4">
+			<div class="page-breakdown-stat">
+				<span class="label">Views</span>
+				<span class="value">{ formatNumber(pb.TotalViews) }</span>
+			</div>
+			<div class="page-breakdown-stat">
+				<span class="label">Unique Visitors</span>
+				<span class="value">{ formatNumber(pb.UniqueVisitors) }</span>
+			</div>
+			<div class="page-breakdown-stat">
+				<span class="label">Avg. measured engagement</span>
+				<span class="value">{ formatDuration(pb.AvgDuration) }</span>
+			</div>
+			<div class="page-breakdown-stat">
+				<span class="label">Avg. Scroll Depth</span>
+				<span class="value">{ formatScrollDepth(pb.AvgScrollDepth) }</span>
+			</div>
+		</div>
+		<div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+			@PageBreakdownDimension("Browsers", pb.BrowserStats)
+			@PageBreakdownDimension("Operating Systems", pb.OSStats)
+			@PageBreakdownDimension("Devices", pb.DeviceStats)
+			@PageBreakdownDimension("Referrers", pb.ReferrerStats)
+			@PageBreakdownDimension("Screen Sizes", pb.ScreenSizeStats)
+			@PageBreakdownDimension("Locations", pb.CountryStats)
+		</div>
+	</div>
+}
+
+// PageBreakdownDimension renders a single dimension breakdown in the page panel
+templ PageBreakdownDimension(title string, stats []DimensionStatViewModel) {
+	if len(stats) > 0 {
+		<div>
+			<h4 class="page-breakdown-dim-title">{ title }</h4>
+			<div class="dim-header">
+				<span>Visitors</span>
+				<span>Views</span>
+			</div>
+			<table class="data-table">
+				<tbody>
+					for _, stat := range stats {
+						@DimensionRow(stat, maxDimensionVisitors(stats))
+					}
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
+// LatestPagesSection renders the latest visited pages
+templ LatestPagesSection(pages []LatestPageVisitViewModel, siteType string) {
+		<div class="section-card dashboard-analytics-latest">
+			if siteType == "native" {
+				<h2>Latest Events</h2>
+			} else {
+				<h2>Latest Visited Pages</h2>
+			}
+			<table class="data-table">
+				<tbody>
+					for _, page := range pages {
+						@LatestPageRow(page)
+					}
+				</tbody>
+			</table>
+			if len(pages) == 0 {
+				<p class="empty-state">No recent activity recorded.</p>
+			}
+		</div>
+}
+
+// LatestPageRow renders a single latest page row
+templ LatestPageRow(page LatestPageVisitViewModel) {
+	<tr>
+		<td><code class="code-inline">{ page.Path }</code></td>
+		<td class="text-xs" style="color: var(--text-faint);">{ page.Browser }</td>
+		<td class="text-xs text-right" style="color: var(--text-faint);">{ page.Timestamp }</td>
+	</tr>
+}
+
+// DimensionStatsSections renders all dimension stats in a grid
+templ DimensionStatsSections(browsers, os, devices, referrers, screenSizes, countries, utmMedium, utmCampaign, utmContent, utmTerm []DimensionStatViewModel, siteType string) {
+	<div class="dashboard-audience-grid">
+		if siteType != "native" {
+			@SourcesSection(referrers, utmMedium, utmCampaign, utmContent, utmTerm)
+		}
+		if siteType == "native" {
+			@DimensionSection("App Versions", browsers)
+		} else {
+			@DimensionSection("Browsers", browsers)
+		}
+		@DimensionSection("Operating Systems", os)
+		@DimensionSection("Devices", devices)
+		@DimensionSection("Screen Sizes", screenSizes)
+		@DimensionSection("Locations", countries)
+	</div>
+}
+
+// TopBotsSection renders the top bots table
+templ TopBotsSection(bots []DimensionStatViewModel) {
+	@DimensionSection("Top Bots", bots)
+}
+
+// DimensionSection renders a dimension stats section
+templ DimensionSection(title string, stats []DimensionStatViewModel) {
+		<div class="section-card">
+			<h2>{ title }</h2>
+			<div class="dim-header">
+				<span>Visitors</span>
+				<span>Views</span>
+			</div>
+			<table class="data-table">
+				<tbody>
+					for _, stat := range stats {
+						@DimensionRow(stat, maxDimensionVisitors(stats))
+					}
+				</tbody>
+			</table>
+			if len(stats) == 0 {
+				<p class="empty-state">No recorded data for this period.</p>
+			}
+		</div>
+}
+
+// SourcesSection keeps acquisition breakdowns in one tabbed card.
+templ SourcesSection(referrers, utmMedium, utmCampaign, utmContent, utmTerm []DimensionStatViewModel) {
+		<div class="section-card dashboard-sources" x-data="{ get sourceTab() { return $store.dash.sourceSection }, set sourceTab(value) { $store.dash.sourceSection = value } }">
+			<div class="source-tabs">
+				<h2>Traffic sources</h2>
+				<div class="source-tab-nav" role="tablist" aria-label="Traffic source breakdown" @keydown="if (['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes($event.key)) { $event.preventDefault(); const tabs = Array.from($el.querySelectorAll('[role=tab]')); const index = tabs.indexOf(document.activeElement); const next = $event.key === 'Home' ? 0 : $event.key === 'End' ? tabs.length - 1 : (index + ($event.key === 'ArrowRight' ? 1 : -1) + tabs.length) % tabs.length; tabs[next].focus(); tabs[next].click(); }">
+					@SourceTab("all", "All")
+					@SourceTab("medium", "Medium")
+					@SourceTab("campaign", "Campaign")
+					@SourceTab("content", "Content")
+					@SourceTab("term", "Term")
+				</div>
+			</div>
+			<div id="source-all" class="source-breakdown" role="tabpanel" aria-labelledby="source-tab-all" tabindex="0" x-show="sourceTab === 'all'">
+				<h3>Source attribution</h3>
+				<p class="text-xs mb-3" style="color: var(--text-muted);">Campaign source takes precedence over referrer. Direct means no referrer attribution.</p>
+				@DimensionTable(referrers)
+			</div>
+			<div id="source-medium" class="source-breakdown" role="tabpanel" aria-labelledby="source-tab-medium" tabindex="0" x-show="sourceTab === 'medium'" x-cloak>
+				<h3>Medium</h3>
+				@DimensionTable(utmMedium)
+			</div>
+			<div id="source-campaign" class="source-breakdown" role="tabpanel" aria-labelledby="source-tab-campaign" tabindex="0" x-show="sourceTab === 'campaign'" x-cloak>
+				<h3>Campaign</h3>
+				@DimensionTable(utmCampaign)
+			</div>
+			<div id="source-content" class="source-breakdown" role="tabpanel" aria-labelledby="source-tab-content" tabindex="0" x-show="sourceTab === 'content'" x-cloak>
+				<h3>Content</h3>
+				@DimensionTable(utmContent)
+			</div>
+			<div id="source-term" class="source-breakdown" role="tabpanel" aria-labelledby="source-tab-term" tabindex="0" x-show="sourceTab === 'term'" x-cloak>
+				<h3>Term</h3>
+				@DimensionTable(utmTerm)
+			</div>
+		</div>
+}
+
+templ SourceTab(section, label string) {
+	<button type="button" id={ "source-tab-" + section } role="tab" aria-controls={ "source-" + section } :aria-selected={ "sourceTab === '" + section + "'" } :tabindex={ "sourceTab === '" + section + "' ? 0 : -1" } class="source-tab-btn" :class={ "sourceTab === '" + section + "' && 'active'" } @click={ "$store.dash.focusSource('" + section + "')" }>{ label }</button>
+}
+
+// DimensionTable renders the table body for a dimension
+templ DimensionTable(stats []DimensionStatViewModel) {
+	<div class="dim-header"><span>Visitors</span><span>Views</span></div>
+	if len(stats) == 0 {
+		<div class="empty-state" style="padding: 1rem; text-align: center;">No data</div>
+	} else {
+		<table class="data-table">
+			<tbody>
+				for _, stat := range stats {
+					@DimensionRow(stat, maxDimensionVisitors(stats))
+				}
+			</tbody>
+		</table>
+	}
+}
+
+// DimensionRow renders a single dimension row with visitors and pageviews
+templ DimensionRow(stat DimensionStatViewModel, maxVisitors int) {
+	<tr>
+		<td>
+			if stat.Aggregate {
+				<div class="dim-bar"><span class="dim-bar-left">{ stat.Name }</span><span class="dim-bar-num">—</span><span class="dim-bar-num">{ formatNumber(stat.Count) }</span></div>
+			} else {
+				@DimensionBar(stat.Name, stat.Visitors, stat.Count, maxVisitors)
+			}
+			if stat.Share != "" {
+				<p class="text-xs text-right" style="color: var(--text-muted);">{ stat.Share } of all filtered views</p>
+			}
+		</td>
+	</tr>
+}
+
+// DimensionBar renders a progress bar with label left, visitors+views right
+templ DimensionBar(label string, visitors int, views int, maxVisitors int) {
+	{{ width := calculateWidth(visitors, maxVisitors) }}
+	<div class="dim-bar">
+		<div class="dim-bar-left">
+			if label != "" {
+				<span class="dim-bar-label">{ label }</span>
+			}
+			<div class="progress-bar">
+				<div class="progress-bar-fill" style={ fmt.Sprintf("width:%d%%", width) }></div>
+			</div>
+		</div>
+		<span class="dim-bar-num">{ formatNumber(visitors) }</span>
+		<span class="dim-bar-num">{ formatNumber(views) }</span>
+	</div>
+}
+
+// Bar renders a simple progress bar (used by bots section)
+templ Bar(label string, value int, max int) {
+	{{ width := calculateWidth(value, max) }}
+	<div class="progress-bar">
+		<div class="progress-bar-fill" style={ fmt.Sprintf("width:%d%%", width) }></div>
+		<span class="text-xs min-w-[40px] text-right" style="color: var(--text-faint);">{ formatNumber(value) }</span>
+		if label != "" {
+			<span class="text-sm" style="color: var(--text-secondary);">{ label }</span>
+		}
+	</div>
+}
+
+// OverviewFragment renders the "My Sites" overview page with site cards and sparklines
+templ OverviewFragment(sites []OverviewSiteViewModel, combinedViews []OverviewCombinedViewModel) {
+	<div class="overview-page">
+		<div class="overview-toolbar">
+			<h2 class="overview-title">My Sites</h2>
+			<div class="overview-toolbar-actions">
+				<div x-data="{ sort: 'alpha' }" class="overview-sort">
+					<button type="button" class="overview-sort-btn" :class="{ 'active': sort === 'alpha' }" @click="sort = 'alpha'; $store.dash.sortCards('alpha')">A-Z</button>
+					<button type="button" class="overview-sort-btn" :class="{ 'active': sort === 'most' }" @click="sort = 'most'; $store.dash.sortCards('most')">Most</button>
+					<button type="button" class="overview-sort-btn" :class="{ 'active': sort === 'least' }" @click="sort = 'least'; $store.dash.sortCards('least')">Least</button>
+				</div>
+				if CanEditTeam(ctx) {
+					<div x-data="{ open: false }" @click.outside="open = false" class="overview-add-menu">
+						<button type="button" class="overview-add-btn" @click="open = !open">
+							<svg width="14" height="14" viewBox="0 0 16 16" fill="none" aria-hidden="true">
+								<path d="M8 3v10M3 8h10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+							</svg>
+							Add
+						</button>
+						<div x-show="open" x-cloak class="overview-add-dropdown">
+							<button type="button" class="overview-add-item" @click="open = false; $store.modals.addSite = true">Add Site</button>
+							<button type="button" class="overview-add-item" @click="open = false; $store.modals.combinedView = true">Create Combined View</button>
+						</div>
+					</div>
+				}
+			</div>
+		</div>
+		<div class="overview-grid" id="overview-sites-grid">
+			for i, site := range sites {
+				<button class="overview-card" @click={ "$store.dash.navigateToSite('" + site.ID + "')" } data-site-name={ site.Name } data-visitors={ fmt.Sprintf("%d", site.Visitors) }>
+					<div class="overview-card-header">
+						<div class="overview-card-name">
+							{ site.Name }
+							if site.Type == "native" {
+								<span class="overview-type-badge">{ platformLabel(site.Platform) }</span>
+							}
+						</div>
+						<div class="overview-card-id">{ site.ID }</div>
+					</div>
+					<div class="overview-sparkline" id={ fmt.Sprintf("sparkline-%d", i) } data-sparkline={ site.ChartData }></div>
+					<div class="overview-card-footer">
+						<div class="overview-card-stat">
+							<div class="overview-stat-value">{ formatNumber(site.Visitors) }</div>
+							<div class="overview-stat-label">Visitors</div>
+						</div>
+						<div class="overview-card-stat">
+							<div class="overview-stat-value">{ formatNumber(site.Views) }</div>
+							<div class="overview-stat-label">Views</div>
+						</div>
+						<div class="overview-card-stat">
+							<div class="overview-stat-value">{ formatDuration(site.AvgDuration) }</div>
+							<div class="overview-stat-label">Avg Time</div>
+						</div>
+					</div>
+				</button>
+			}
+		</div>
+		if len(combinedViews) > 0 {
+			<div class="overview-section-divider">Combined Views</div>
+			<div class="overview-grid">
+				for _, cv := range combinedViews {
+					<button class="overview-card" @click={ "$store.dash.navigateToSite('" + cv.ID + "')" }>
+						<div class="overview-card-header">
+							<div class="overview-card-name">
+								{ cv.Name }
+								<span class="overview-combined-badge">{ fmt.Sprintf("%d sites", cv.NumSites) }</span>
+							</div>
+							<div class="overview-card-id">Combined view</div>
+						</div>
+					</button>
+				}
+			</div>
+		}
+	</div>
+}
+
+// trackingAttrs builds the data-track-* attribute suffix for the tracking snippet.
+func trackingAttrs(outbound, downloads, notFound bool) string {
+	out := ""
+	if outbound {
+		out += ` data-track-outbound`
+	}
+	if downloads {
+		out += ` data-track-downloads`
+	}
+	if notFound {
+		out += ` data-track-404`
+	}
+	return out
+}
+
+// SetupFragment renders the setup tab content with UUID site key
+templ SetupFragment(origin string, siteID string, siteName string, siteType string, platform string, trackOutbound bool, trackDownloads bool, track404 bool) {
+	if siteType == "native" {
+		<div class="info-box">
+			<h3>Quick Setup</h3>
+			<p class="text-sm" style="color: var(--accent-text-soft);">Send events to the collect endpoint from your app:</p>
+			<div class="code-block">
+				<code>POST { origin }/api/collect</code>
+			</div>
+			<p class="text-xs mt-2" style="color: var(--accent-text-faint);">App: { siteName } (ID: { siteID })</p>
+		</div>
+
+		<div class="info-box" style="margin-top: 1.5rem;">
+			<h3>Example Request</h3>
+			<p class="text-sm" style="color: var(--accent-text-soft);">Send a JSON body with your site ID and event data:</p>
+			@templ.Raw(curlNativeSnippet(origin, siteID))
+		</div>
+
+		<div class="section-card">
+			<h2>Collect Endpoint Fields</h2>
+			<table class="data-table">
+				<tbody>
+					<tr><td><code class="code-inline">site_id</code></td><td style="color: var(--text-muted);">Required. Your app UUID: { siteID }</td></tr>
+					<tr><td><code class="code-inline">path</code></td><td style="color: var(--text-muted);">Screen or event name, e.g. "/home" or "/purchase"</td></tr>
+					<tr><td><code class="code-inline">user_agent</code></td><td style="color: var(--text-muted);">App name and version, e.g. "MyApp/1.2.3 (Android 14)"</td></tr>
+					<tr><td><code class="code-inline">screen_size</code></td><td style="color: var(--text-muted);">Device resolution in WxH format, e.g. "390x844"</td></tr>
+					<tr><td><code class="code-inline">duration_sec</code></td><td style="color: var(--text-muted);">Time spent on screen in seconds (integer)</td></tr>
+					<tr><td><code class="code-inline">visitor_id</code></td><td style="color: var(--text-muted);">Optional stable anonymous device ID</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		if platform == "mobile" {
+			<div class="section-card">
+				<h2>iOS (Swift)</h2>
+				@templ.Raw(iosSwiftSnippet(origin, siteID))
+			</div>
+
+			<div class="section-card">
+				<h2>Android (Kotlin)</h2>
+				@templ.Raw(androidKotlinSnippet(origin, siteID))
+			</div>
+		} else {
+			<div class="section-card">
+				<h2>HTTP Example</h2>
+				@templ.Raw(curlNativeSnippet(origin, siteID))
+			</div>
+		}
+	} else {
+		<div class="info-box">
+			<h3>Quick Setup</h3>
+			<p class="text-sm" style="color: var(--accent-text-soft);">Add this single line to your HTML <code class="code-inline">&lt;head&gt;</code> or before the closing <code class="code-inline">&lt;/body&gt;</code> tag:</p>
+			<div class="code-block">
+				<code>&lt;script src="{ origin }/nanolytica.js" data-site-id="{ siteID }"{ trackingAttrs(trackOutbound, trackDownloads, track404) } defer&gt;&lt;/script&gt;</code>
+			</div>
+			<p class="text-xs mt-2" style="color: var(--accent-text-faint);">Site: { siteName } (ID: { siteID })</p>
+		</div>
+
+		<div class="info-box" style="margin-top: 1.5rem;">
+			<h3>No-JavaScript Alternative</h3>
+			<p class="text-sm" style="color: var(--accent-text-soft);">For sites that cannot use JavaScript, add a tracking pixel instead:</p>
+			<div class="code-block">
+				<code>&lt;noscript&gt;&lt;img src="{ origin }/p.gif?id={ siteID }" alt="" width="1" height="1" style="position:absolute;top:-1px" /&gt;&lt;/noscript&gt;</code>
+			</div>
+			<p class="text-xs mt-2" style="color: var(--accent-text-faint);">Or use both: JS script for full tracking, noscript pixel as fallback. To track traffic source, append &amp;ref=REFERRER_URL.</p>
+		</div>
+
+		<div class="section-card">
+			<h2>How to Install</h2>
+			<table class="data-table">
+				<tbody>
+					<tr>
+						<td><strong>Option 1: JavaScript (recommended)</strong></td>
+					</tr>
+					<tr>
+						<td class="text-sm" style="color: var(--text-muted);">Paste the script tag into your HTML. Tracks page views, time on page, scroll depth, screen size, referrers, and more.</td>
+					</tr>
+					<tr>
+						<td><strong>Option 2: Tracking pixel (no JS)</strong></td>
+					</tr>
+					<tr>
+						<td class="text-sm" style="color: var(--text-muted);">Use the <code class="code-inline">&lt;img&gt;</code> tag for environments where JavaScript is not available (emails, AMP pages, RSS). Tracks page views, browser, OS, device, referrer, and location.</td>
+					</tr>
+					<tr>
+						<td><strong>Option 3: Both (JS + noscript fallback)</strong></td>
+					</tr>
+					<tr>
+						<td class="text-sm" style="color: var(--text-muted);">Use the JS script for full tracking and wrap the pixel in <code class="code-inline">&lt;noscript&gt;</code> to capture visitors with JavaScript disabled. No double-counting — the pixel only fires when JS is off.</td>
+					</tr>
+				</tbody>
+			</table>
+			<div class="code-block" style="margin-top: 1rem;">
+				<code>&lt;!-- Full setup: JS + noscript fallback --&gt;
+&lt;script src="{ origin }/nanolytica.js" data-site-id="{ siteID }"{ trackingAttrs(trackOutbound, trackDownloads, track404) } defer&gt;&lt;/script&gt;
+&lt;noscript&gt;&lt;img src="{ origin }/p.gif?id={ siteID }" alt="" width="1" height="1" style="position:absolute;top:-1px" /&gt;&lt;/noscript&gt;</code>
+			</div>
+		</div>
+
+		<div class="section-card">
+			<h2>Features</h2>
+			<table class="data-table">
+				<tbody>
+					<tr><td>Privacy-first (no cookies, no tracking consent needed)</td></tr>
+					<tr><td>Bot detection (Googlebot, Bingbot, etc.)</td></tr>
+					<tr><td>Real-time visitor count</td></tr>
+					<tr><td>Browser, OS, Device breakdown</td></tr>
+					<tr><td>Referrer tracking</td></tr>
+					<tr><td>Time on page tracking (JS only)</td></tr>
+					<tr><td>Scroll depth tracking (JS only)</td></tr>
+				</tbody>
+			</table>
+		</div>
+
+		<div class="section-card">
+			<h2>API Endpoints</h2>
+			<table class="data-table">
+				<tbody>
+					<tr>
+						<td><code class="code-inline">POST /api/collect</code></td>
+						<td style="color: var(--text-muted);">Collect visit data (called automatically)</td>
+					</tr>
+					<tr>
+						<td><code class="code-inline">GET /p.gif?id=UUID</code></td>
+						<td style="color: var(--text-muted);">Tracking pixel (no JavaScript required)</td>
+					</tr>
+					<tr>
+						<td><code class="code-inline">GET /dashboard/fragments/stats?period=week&site=UUID</code></td>
+						<td style="color: var(--text-muted);">Get visitor statistics (HTML)</td>
+					</tr>
+					<tr>
+						<td><code class="code-inline">GET /dashboard/fragments/bot-stats?period=week&site=UUID</code></td>
+						<td style="color: var(--text-muted);">Get bot statistics (HTML)</td>
+					</tr>
+				</tbody>
+			</table>
+		</div>
+	}
+}
+
+// Helper functions
+
+func curlNativeSnippet(origin, siteID string) string {
+	return `<div class="code-block"><code>curl -X POST ` + origin + `/api/collect \
+  -H "Content-Type: application/json" \
+  -d '{"site_id":"` + siteID + `","path":"/home","user_agent":"MyApp/1.0.0 (iOS 17; iPhone)","screen_size":"390x844"}'</code></div>`
+}
+
+func iosSwiftSnippet(origin, siteID string) string {
+	return `<div class="code-block"><code>var req = URLRequest(url: URL(string: "` + origin + `/api/collect")!)
+req.httpMethod = "POST"
+req.setValue("application/json", forHTTPHeaderField: "Content-Type")
+req.httpBody = try? JSONEncoder().encode(["site_id": "` + siteID + `",
+    "path": "/home", "user_agent": "MyApp/1.0 (iOS 17)"])
+URLSession.shared.dataTask(with: req).resume()</code></div>`
+}
+
+func androidKotlinSnippet(origin, siteID string) string {
+	return `<div class="code-block"><code>val json = """{"site_id":"` + siteID + `","path":"/home","user_agent":"MyApp/1.0 (Android 14)"}"""
+val body = json.toRequestBody("application/json".toMediaType())
+val request = Request.Builder()
+    .url("` + origin + `/api/collect").post(body).build()
+OkHttpClient().newCall(request).enqueue(object : Callback {
+    override fun onFailure(call: Call, e: IOException) {}
+    override fun onResponse(call: Call, response: Response) {}
+})</code></div>`
+}
+
+func platformLabel(platform string) string {
+	switch platform {
+	case "mobile":
+		return "Mobile"
+	case "tv":
+		return "TV"
+	case "iot":
+		return "IoT"
+	default:
+		return "Native"
+	}
+}
+
+func statsGridCols(siteType string) string {
+	if siteType == "native" {
+		return "lg:grid-cols-4"
+	}
+	return "lg:grid-cols-5"
+}
+
+func formatNumber(n int) string {
+	if n < 1000 {
+		return fmt.Sprintf("%d", n)
+	}
+	if n < 1000000 {
+		return fmt.Sprintf("%.1fK", float64(n)/1000)
+	}
+	return fmt.Sprintf("%.1fM", float64(n)/1000000)
+}
+
+func formatDuration(seconds int) string {
+	if seconds < 60 {
+		return fmt.Sprintf("%ds", seconds)
+	}
+	return fmt.Sprintf("%dm %ds", seconds/60, seconds%60)
+}
+
+func formatScrollDepth(depth int) string {
+	return fmt.Sprintf("%d%%", depth)
+}
+
+func chartTitle(hourly, monthly bool) string {
+	if monthly {
+		return "Views by Month"
+	}
+	if hourly {
+		return "Views by Hour"
+	}
+	return "Views Over Time"
+}
+
+func chartPeriodLabel(hourly, monthly bool) string {
+	if monthly {
+		return "by Month"
+	}
+	if hourly {
+		return "by Hour"
+	}
+	return "Over Time"
+}
+
+func botChartTitle(hourly, monthly bool) string {
+	if monthly {
+		return "Bot Visits by Month"
+	}
+	if hourly {
+		return "Bot Visits by Hour"
+	}
+	return "Bot Visits Over Time"
+}
+
+func maxPageViews(pages []PageStatViewModel) int {
+	max := 0
+	for _, page := range pages {
+		if page.Views > max {
+			max = page.Views
+		}
+	}
+	if max == 0 {
+		return 1
+	}
+	return max
+}
+
+func maxDimensionCount(stats []DimensionStatViewModel) int {
+	max := 0
+	for _, stat := range stats {
+		if stat.Count > max {
+			max = stat.Count
+		}
+	}
+	if max == 0 {
+		return 1
+	}
+	return max
+}
+
+func maxDimensionVisitors(stats []DimensionStatViewModel) int {
+	max := 0
+	for _, stat := range stats {
+		if stat.Visitors > max {
+			max = stat.Visitors
+		}
+	}
+	if max == 0 {
+		return 1
+	}
+	return max
+}
+
+func calculateWidth(value, max int) int {
+	if max == 0 {
+		return 0
+	}
+	return (value * 100) / max
+}
+
+func FormatChartLabel(date string) string {
+	monthNames := []string{"Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"}
+
+	if len(date) == 10 && date[4] == '-' && date[7] == '-' {
+		month := 0
+		fmt.Sscanf(date[5:7], "%d", &month)
+		if month >= 1 && month <= 12 {
+			return fmt.Sprintf("%s %s", monthNames[month-1], date[8:])
+		}
+	}
+	if len(date) == 5 && date[2] == '-' {
+		month := 0
+		fmt.Sscanf(date[:2], "%d", &month)
+		if month >= 1 && month <= 12 {
+			return fmt.Sprintf("%s %s", monthNames[month-1], date[3:])
+		}
+	}
+	if len(date) == 7 && date[4] == '-' {
+		month := 0
+		fmt.Sscanf(date[5:7], "%d", &month)
+		if month >= 1 && month <= 12 {
+			return fmt.Sprintf("%s %s", monthNames[month-1], date[:4])
+		}
+	}
+	return date
+}
+
+func chartDataJSON(data []DailyViewViewModel) string {
+	type point struct {
+		X string `json:"x"`
+		Y *int    `json:"y"`
+	}
+	points := make([]point, len(data))
+	for i, item := range data {
+		points[i] = point{X: FormatChartLabel(item.Date)}
+		if !item.Missing {
+			value := item.Views
+			points[i].Y = &value
+		}
+	}
+	b, _ := json.Marshal(points)
+	return string(b)
+}
+
+func topPagesTotalPages(totalPaths int) int {
+	if totalPaths <= 0 {
+		return 1
+	}
+	return (totalPaths + 9) / 10 // 10 per page
+}
+
+// FilterBar renders the filter bar with page path search and dimension dropdowns
+templ FilterBar() {
+	<div class="filter-bar" id="filter-bar">
+		<div class="filter-bar-row">
+			<div x-data="{ query: '', open: false }" @click.outside="open = false" class="filter-search-wrapper">
+				<svg class="filter-search-icon" width="14" height="14" viewBox="0 0 16 16" fill="none">
+					<circle cx="7" cy="7" r="5.5" stroke="currentColor" stroke-width="1.5"></circle>
+					<path d="M11 11L14 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+				</svg>
+				<input type="text" class="filter-search-input" x-model="query"
+					@input.debounce.250ms="$store.dash.searchPaths(query); open = true"
+					@focus="$store.dash.searchPaths(query); open = true"
+					:class="{ 'filter-active': $store.dash.pathFilter }"
+					:value="$store.dash.pathFilter || query"
+					placeholder="Filter by page path..." autocomplete="off"
+					aria-label="Filter by page path"/>
+				<button x-show="$store.dash.pathFilter" x-cloak type="button" class="filter-clear-btn" @click="query = ''; $store.dash.clearPathFilter()" title="Clear filter">
+					<svg width="12" height="12" viewBox="0 0 14 14" fill="none"><path d="M4 4L10 10M10 4L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+				</button>
+				<div x-show="open" x-cloak class="filter-dropdown" id="path-filter-dropdown" receiver="path-dropdown" @click="let opt = $event.target.closest('[data-path-value]'); if (opt) { let v = opt.dataset.pathValue; $store.dash.selectPathFilter(v); query = v; open = false; }"></div>
+			</div>
+			@DimensionFilterBtn("browser", "Browser")
+			@DimensionFilterBtn("os", "OS")
+			@DimensionFilterBtn("device", "Device")
+			@DimensionFilterBtn("referrer", "Source")
+			@DimensionFilterBtn("utm_medium", "Medium")
+			@DimensionFilterBtn("utm_campaign", "Campaign")
+			@DimensionFilterBtn("screen_size", "Screen Size")
+			@DimensionFilterBtn("country", "Location")
+		</div>
+		<div class="filter-active-tags" id="filter-active-tags">
+			<template x-for="f in $store.dash.activeFilterEntries" :key="f.key">
+				<span class="filter-tag">
+					<span class="filter-tag-label" x-text="f.label + ': ' + f.value"></span>
+					<button type="button" class="filter-tag-remove" @click="$store.dash.removeFilter(f.key)">
+						<svg width="10" height="10" viewBox="0 0 14 14" fill="none"><path d="M4 4L10 10M10 4L4 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path></svg>
+					</button>
+				</span>
+			</template>
+			<button x-show="$store.dash.activeFilterEntries.length > 1" x-cloak type="button"
+				class="filter-match-toggle"
+				@click="$store.dash.filterMatch = $store.dash.filterMatch === 'all' ? 'any' : 'all'; $store.dash.loadContent()"
+				x-text="$store.dash.filterMatch === 'any' ? 'OR' : 'AND'"></button>
+		</div>
+	</div>
+}
+
+// DimensionFilterBtn renders a single dimension filter dropdown button
+templ DimensionFilterBtn(dimension string, label string) {
+	<div x-data="{ open: false }" @click.outside="open = false" @keydown.escape.window="open = false" class="dim-filter">
+		<button type="button" class="dim-filter-btn"
+			@click={ "open = !open; if (open) $store.dash.searchDim('" + dimension + "', '')" }
+			:class={ "{ 'filter-active': $store.dash.dimFilters['" + dimension + "'] }" }>
+			<span class="dim-filter-label">{ label }</span>
+			<svg class="dim-filter-chevron" width="10" height="6" viewBox="0 0 10 6" fill="none"><path d="M1 1L5 5L9 1" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"></path></svg>
+		</button>
+		<div x-show="open" x-cloak class="filter-dropdown">
+			<input type="text" class="filter-dropdown-search" @input.debounce.250ms={ "$store.dash.searchDim('" + dimension + "', $el.value)" } placeholder={ "Search " + label + "..." } autocomplete="off"/>
+			<div class="filter-dropdown-list" data-dim-list={ dimension } receiver={ "dim-list-" + dimension } @click={ "let opt = $event.target.closest('[data-dim-key]'); if (opt) { $store.dash.selectDimFilter('" + dimension + "', opt.dataset.dimValue || ''); open = false; }" }></div>
+		</div>
+	</div>
+}
+
+// PathSearchDropdown renders the path filter dropdown options (server-rendered)
+templ PathSearchDropdown(paths []PageStatViewModel, currentFilter string) {
+	if len(paths) == 0 {
+		<div class="filter-dropdown-empty">No pages found</div>
+	} else {
+		<div class={ "filter-dropdown-option", templ.KV("active", currentFilter == "") } data-path-value="">
+			<span class="filter-dropdown-option-name">All pages</span>
+		</div>
+		for _, p := range paths {
+			<div class={ "filter-dropdown-option", templ.KV("active", currentFilter == p.Path) } data-path-value={ p.Path }>
+				<span class="filter-dropdown-option-name">{ p.Path }</span>
+				<span class="filter-dropdown-option-count">({ formatNumber(p.Views) })</span>
+			</div>
+		}
+	}
+}
+
+// DimensionSearchDropdown renders the dimension value dropdown options (server-rendered)
+templ DimensionSearchDropdown(items []FilterDropdownItem, dimension string, currentFilter string) {
+	if len(items) == 0 {
+		<div class="filter-dropdown-empty">No results</div>
+	} else {
+		<div class={ "filter-dropdown-option", templ.KV("active", currentFilter == "") } data-dim-value="" data-dim-key={ dimension }>
+			<span class="filter-dropdown-option-name">All</span>
+		</div>
+		for _, item := range items {
+			<div class={ "filter-dropdown-option", templ.KV("active", currentFilter == item.Name) } data-dim-value={ item.Name } data-dim-key={ dimension }>
+				<span class="filter-dropdown-option-name">{ item.Name }</span>
+				<span class="filter-dropdown-option-count">({ formatNumber(item.Count) })</span>
+			</div>
+		}
+	}
+}
+
+// ConsolidatedFragment renders the combined/consolidated view as server-rendered HTML
+templ ConsolidatedFragment(sites []ConsolidatedSiteViewModel, totalVisitors int, totalViews int, avgDuration int, avgScroll int) {
+	<div class="dashboard-combined-grid">
+	<div class="dashboard-stat-strip grid grid-cols-2 sm:grid-cols-4 gap-4 mb-6">
+		<div class="stat-card">
+			<h3>Total Visitors</h3>
+			<div class="value">{ formatNumber(totalVisitors) }</div>
+		</div>
+		<div class="stat-card">
+			<h3>Total Views</h3>
+			<div class="value">{ formatNumber(totalViews) }</div>
+		</div>
+		<div class="stat-card">
+			<h3>Avg Duration</h3>
+			<div class="value">{ formatDuration(avgDuration) }</div>
+		</div>
+		<div class="stat-card">
+			<h3>Avg Scroll</h3>
+			<div class="value">{ fmt.Sprintf("%d%%", avgScroll) }</div>
+		</div>
+	</div>
+	<div class="section-card">
+		<h2>Views Over Time</h2>
+		<div id="combined-chart" data-chart-range={ combinedChartRange(sites) } style="min-height: 300px;" data-combined-sites={ consolidatedChartJSON(sites) }></div>
+	</div>
+	<div class="section-card">
+		<h2>Site Comparison</h2>
+		<div class="dashboard-combined-table" tabindex="0" role="region" aria-label="Site comparison table">
+		<table class="data-table">
+			<thead>
+				<tr><th>Site</th><th>Visitors</th><th>Views</th><th>Avg Duration</th><th>Avg Scroll</th></tr>
+			</thead>
+			<tbody>
+				for _, site := range sites {
+					<tr>
+						<td style="color: var(--text-bright); font-weight: 500;">{ site.Name }</td>
+						<td>{ formatNumber(site.Visitors) }</td>
+						<td>{ formatNumber(site.Views) }</td>
+						<td>{ formatDuration(site.AvgDuration) }</td>
+						<td>{ fmt.Sprintf("%d%%", site.AvgScroll) }</td>
+					</tr>
+				}
+				<tr style="border-top: 2px solid var(--border); font-weight: 600;">
+					<td style="color: var(--accent);">Total</td>
+					<td>{ formatNumber(totalVisitors) }</td>
+					<td>{ formatNumber(totalViews) }</td>
+					<td>{ formatDuration(avgDuration) }</td>
+					<td>{ fmt.Sprintf("%d%%", avgScroll) }</td>
+				</tr>
+			</tbody>
+		</table>
+		</div>
+	</div>
+	</div>
+}
+
+func consolidatedChartJSON(sites []ConsolidatedSiteViewModel) string {
+	type siteChart struct {
+		ID string `json:"id"`
+		Name string `json:"name"`
+		Data string `json:"data"`
+	}
+	result := make([]siteChart, len(sites))
+	for i, s := range sites {
+		result[i] = siteChart{ID: s.ID, Name: s.Name, Data: s.ChartData}
+	}
+	b, _ := json.Marshal(result)
+	return string(b)
+}
+
+func combinedChartRange(sites []ConsolidatedSiteViewModel) string {
+	if len(sites) == 0 {
+		return ""
+	}
+	return sites[0].ChartRange
+}

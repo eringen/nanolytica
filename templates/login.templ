@@ -1,0 +1,148 @@
+package templates
+
+// LoginFormFragment renders just the login form for talkDOM loading on the homepage.
+templ LoginFormFragment(errorMsg string, csrfToken string) {
+	<section class="min-h-screen flex items-center justify-center pt-20 px-4">
+		<div class="w-full max-w-sm">
+			<div class="auth-card">
+				<div class="text-center mb-8">
+					<h1 class="text-2xl font-bold heading-font">Nanolytica</h1>
+					<p class="text-sm text-gray-400 mt-1">Sign in to your dashboard</p>
+				</div>
+				if errorMsg != "" {
+					<div class="auth-error">
+						{ errorMsg }
+					</div>
+				}
+				<form method="POST" action="/login">
+					<input type="hidden" name="_csrf" value={ csrfToken }/>
+					<div class="mb-4">
+						<label for="email" class="block text-xs uppercase text-gray-400 font-medium tracking-wide mb-2">Email</label>
+						<input
+							type="text"
+							id="email"
+							name="email"
+							required
+							autocomplete="email"
+							class="auth-input"
+							placeholder="admin"
+						/>
+					</div>
+					<div class="mb-6">
+						<label for="password" class="block text-xs uppercase text-gray-400 font-medium tracking-wide mb-2">Password</label>
+						<input
+							type="password"
+							id="password"
+							name="password"
+							required
+							autocomplete="current-password"
+							class="auth-input"
+							placeholder="Enter password"
+						/>
+					</div>
+					<button
+						type="submit"
+						class="auth-btn"
+					>
+						Sign in
+					</button>
+				</form>
+				<p class="text-center text-sm text-gray-400 mt-4">
+					<a href="/forgot-password" class="auth-link">Forgot password?</a>
+				</p>
+				<p class="text-center text-sm text-gray-400 mt-2">
+					Don't have an account? <a href="/register" sender="page-content get: /fragments/register apply: inner" push-url="/register" class="auth-link">Create one</a>
+				</p>
+			</div>
+			<p class="text-center text-xs text-gray-500 mt-6">Privacy-first analytics</p>
+		</div>
+	</section>
+}
+
+// LoginPage renders the login page
+templ LoginPage(errorMsg string, csrfToken string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Login - Nanolytica</title>
+			<!-- Open Graph -->
+			<meta property="og:type" content="website"/>
+			<meta property="og:url" content="/login"/>
+			<meta property="og:title" content="Sign In - Nanolytica"/>
+			<meta property="og:description" content="Sign in to your Nanolytica dashboard. Privacy-first analytics for web, mobile, TV, and IoT."/>
+			<meta property="og:site_name" content="Nanolytica"/>
+			<meta name="twitter:card" content="summary"/>
+			<meta name="twitter:title" content="Sign In - Nanolytica"/>
+			<meta name="twitter:description" content="Sign in to your Nanolytica dashboard. Privacy-first analytics for web, mobile, TV, and IoT."/>
+			<link rel="canonical" href="/login"/>
+			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
+			@ThemeScript()
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="public-page text-zinc-200 font-sans overflow-x-clip" style="background:#0a0a0f; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;">
+			<canvas id="c" class="fixed inset-0" style="z-index:0"></canvas>
+			<script src="/static/js/hero.js"></script>
+			@PublicNav()
+			<main id="page-content" tabindex="-1" class="min-h-screen flex items-center justify-center pt-20 px-4 relative" style="z-index:1">
+				<div class="w-full max-w-sm">
+					<div class="auth-card">
+						<div class="text-center mb-8">
+							<h1 class="text-2xl font-bold heading-font">Nanolytica</h1>
+							<p class="text-sm text-gray-400 mt-1">Sign in to your dashboard</p>
+						</div>
+						if errorMsg != "" {
+							<div class="auth-error">
+								{ errorMsg }
+							</div>
+						}
+						<form method="POST" action="/login">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-4">
+								<label for="email" class="block text-xs uppercase text-gray-400 font-medium tracking-wide mb-2">Email</label>
+								<input
+									type="text"
+									id="email"
+									name="email"
+									required
+									autocomplete="email"
+									class="auth-input"
+									placeholder="admin"
+								/>
+							</div>
+							<div class="mb-6">
+								<label for="password" class="block text-xs uppercase text-gray-400 font-medium tracking-wide mb-2">Password</label>
+								<input
+									type="password"
+									id="password"
+									name="password"
+									required
+									autocomplete="current-password"
+									class="auth-input"
+									placeholder="Enter password"
+								/>
+							</div>
+							<button
+								type="submit"
+								class="auth-btn"
+							>
+								Sign in
+							</button>
+						</form>
+						<p class="text-center text-sm text-gray-400 mt-4">
+							<a href="/forgot-password" class="auth-link">Forgot password?</a>
+						</p>
+						<p class="text-center text-sm text-gray-400 mt-2">
+							Don't have an account? <a href="/register" class="auth-link">Create one</a>
+						</p>
+					</div>
+					<p class="text-center text-xs text-gray-500 mt-6">Privacy-first analytics</p>
+				</div>
+			</main>
+			<script src="/static/js/mobile-menu.js"></script>
+		</body>
+	</html>
+}

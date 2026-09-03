@@ -1,0 +1,561 @@
+package templates
+
+// HomePage renders the public landing page
+templ HomePage() {
+	<!DOCTYPE html>
+	<html lang="en" class="scroll-smooth">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Nanolytica — Privacy-first product analytics without surveillance</title>
+			<meta name="description" content="Understand product activity with cookie-free collection, funnels, goals and local AI reports. Free hosted analytics. Explore the live demo and privacy architecture."/>
+			<!-- Open Graph -->
+			<meta property="og:type" content="website"/>
+			<meta property="og:url" content="/"/>
+			<meta property="og:title" content="Nanolytica — Privacy-first product analytics without surveillance"/>
+			<meta property="og:description" content="Cookie-free collection, product insights and browser-local AI. Free hosted analytics with a live demo and transparent privacy architecture."/>
+			<meta property="og:site_name" content="Nanolytica"/>
+			<!-- Twitter -->
+			<meta name="twitter:card" content="summary"/>
+			<meta name="twitter:title" content="Nanolytica — Privacy-first product analytics without surveillance"/>
+			<meta name="twitter:description" content="Cookie-free collection, product insights and browser-local AI. Free hosted analytics with a live demo and transparent privacy architecture."/>
+			<link rel="canonical" href="/"/>
+			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+			<style>
+				:root{--primary: 234 179 8}
+				.hero-bg{background: radial-gradient(at center bottom,#1a1a2e 0%,#0f0f1a 70%)}
+				.card-hover{transition:all 0.3s cubic-bezier(0.4,0,0.2,1)}
+				.card-hover:hover{transform:translateY(-8px);box-shadow:0 25px 50px -12px rgb(0 0 0 / 0.4)}
+			</style>
+		</head>
+		<body class="public-page text-zinc-200 font-sans overflow-x-clip" style="background:#0a0a0f; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;">
+			<!-- Fixed WebGL canvas background (persists across talkDOM content swaps) -->
+			<canvas id="c" class="fixed inset-0" style="z-index:0"></canvas>
+			<script src="/static/js/hero.js"></script>
+			<!-- Navigation -->
+			@PublicNavigation(true)
+			<!-- Main content (swapped by talkDOM for login/register) -->
+			<main id="page-content" tabindex="-1" receiver="page-content" class="relative" style="z-index:1">
+				<!-- Hero -->
+				<section class="min-h-screen flex items-center pt-20">
+					<div class="max-w-screen-2xl mx-auto px-6 grid lg:grid-cols-2 gap-12 lg:gap-16 items-center">
+						<div class="pt-12 md:pt-0">
+							<div class="inline-flex items-center gap-x-2 bg-zinc-900 border border-zinc-700 rounded-3xl px-4 py-1.5 text-xs font-medium tracking-widest">
+								<div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+								UNDERSTAND ACTIVITY. RESPECT PEOPLE.
+							</div>
+							<h1 class="public-hero-title public-product-title font-semibold tracking-tighter text-white leading-none mt-6" style="font-family: 'Space Grotesk', sans-serif;">
+								Privacy-first product analytics
+								<br/>
+								<span class="text-yellow-400">without surveillance.</span>
+							</h1>
+							<p class="mt-8 text-2xl text-zinc-400 max-w-lg">See what brings activity, where journeys stop, and which changes deserve attention.</p>
+							<p class="mt-4 text-2xl text-zinc-400 max-w-lg">Cookie-free collection. Product insights. AI reports and chat on your device. Understand the data without building personal profiles.</p>
+							<div class="public-hero-actions mt-10 flex flex-wrap gap-4">
+								<a
+									href="/login"
+									sender="page-content get: /fragments/register apply: inner"
+									push-url="/register"
+									class="px-8 py-4 bg-yellow-400 hover:bg-yellow-300 transition-colors text-zinc-950 font-semibold text-lg rounded-3xl flex items-center gap-x-3"
+								>
+									Get started free
+									<span class="text-2xl">&rarr;</span>
+								</a>
+								<a
+									href={ LiveDemoURL }
+									class="px-8 py-4 border border-zinc-600 hover:border-white transition-colors font-medium text-lg rounded-3xl flex items-center gap-x-3"
+								>
+									View live demo
+								</a>
+							</div>
+							<p class="mt-4 text-sm text-zinc-400">No account needed for the demo. <a href="/privacy-architecture" class="text-yellow-400 hover:text-yellow-300">See how data is handled &rarr;</a></p>
+							<div class="mt-16 flex items-center gap-x-8 text-sm">
+								<div class="flex -space-x-4">
+									<div class="w-8 h-8 bg-zinc-800 border-2 border-zinc-950 rounded-2xl flex items-center justify-center text-xs font-mono">Go</div>
+									<div class="w-8 h-8 bg-zinc-800 border-2 border-zinc-950 rounded-2xl flex items-center justify-center text-xs font-mono text-yellow-400">&#x26a1;</div>
+									<div class="w-8 h-8 bg-zinc-800 border-2 border-zinc-950 rounded-2xl flex items-center justify-center text-xs font-mono">TS</div>
+								</div>
+								<div>
+									<div class="text-emerald-400 text-xs font-medium">SQLite &bull; Self-hosted &bull; Real-time</div>
+									<div class="text-zinc-400 text-xs">WebSocket live updates &bull; No cookies &bull; Do Not Track respected</div>
+								</div>
+							</div>
+						</div>
+						<div class="relative hidden lg:block">
+							<div class="bg-zinc-900/70 border border-zinc-700 rounded-3xl p-2 shadow-2xl">
+								<div class="bg-zinc-950 rounded-3xl overflow-hidden border border-zinc-800">
+									<div class="h-96 bg-[#0a0a0f] p-6 font-mono text-xs relative">
+										<div class="flex justify-between mb-8">
+											<div>
+												<div class="text-yellow-400 text-sm font-medium">nanolytica self-hosted</div>
+												<div class="text-zinc-400">yoursite.com &bull; today</div>
+											</div>
+											<div class="px-5 py-2 bg-zinc-900 rounded-3xl text-emerald-400 text-xs flex items-center gap-x-2">
+												<div class="w-2 h-2 bg-emerald-400 rounded-full animate-pulse"></div>
+												1,247 visitors
+											</div>
+										</div>
+										<div class="grid grid-cols-7 gap-1 h-40 items-end">
+											<div class="bg-yellow-400/80 rounded-t h-[40%]"></div>
+											<div class="bg-yellow-400/90 rounded-t h-[65%]"></div>
+											<div class="bg-yellow-400 rounded-t h-[90%]"></div>
+											<div class="bg-yellow-400 h-[55%]"></div>
+											<div class="bg-yellow-400/70 rounded-t h-[80%]"></div>
+											<div class="bg-yellow-400/60 rounded-t h-[35%]"></div>
+											<div class="bg-yellow-400/90 rounded-t h-[70%]"></div>
+										</div>
+										<div class="mt-8 grid grid-cols-3 gap-4 text-[10px]">
+											<div class="bg-zinc-900 p-4 rounded-2xl">
+												<div class="text-zinc-400">Avg. engagement</div>
+												<div class="text-3xl font-semibold text-white mt-1">2m 41s</div>
+											</div>
+											<div class="bg-zinc-900 p-4 rounded-2xl">
+												<div class="text-zinc-400">Scroll depth</div>
+												<div class="text-3xl font-semibold text-white mt-1">68%</div>
+											</div>
+											<div class="bg-zinc-900 p-4 rounded-2xl">
+												<div class="text-zinc-400">Countries</div>
+												<div class="text-3xl font-semibold text-white mt-1">42</div>
+											</div>
+										</div>
+										<div class="absolute bottom-6 right-6 text-[10px] bg-black/80 px-3 py-1 rounded-full flex items-center gap-x-1.5">
+											<span class="text-emerald-400">&#x25cf;</span>
+											ILLUSTRATIVE PREVIEW
+										</div>
+									</div>
+								</div>
+							</div>
+							<div class="absolute -top-6 -left-6 bg-zinc-900 border border-zinc-700 text-xs px-5 py-3 rounded-3xl shadow-xl flex items-center gap-x-3">
+								<span class="text-emerald-400">&#x2713;</span>
+								<span>No cookies needed</span>
+							</div>
+							<div class="absolute -bottom-6 right-12 bg-zinc-900 border border-zinc-700 text-xs px-5 py-3 rounded-3xl shadow-xl">
+								&#x26a1; Web + Native + Combined views
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- Features -->
+				<section id="features" class="bg-zinc-950">
+					<div class="max-w-screen-2xl mx-auto px-6 py-24">
+						<div class="text-center mb-16">
+							<div class="text-yellow-400 font-medium tracking-widest text-sm">BUILT FOR PRIVACY AT SCALE</div>
+							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3" style="font-family: 'Space Grotesk', sans-serif;">Everything you need.<br/>Nothing you don't.</h2>
+						</div>
+						<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f512;</div>
+								<h3 class="text-2xl font-semibold">Cookie-free analytics</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">
+									The visitor tracker uses no cookies or browser storage. IP addresses are hashed before analytics storage, and Do Not Track is respected.
+								</p>
+								<div class="mt-8 text-xs uppercase tracking-widest text-emerald-400 font-medium">No visitor cookies or browser storage</div>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x26a1;</div>
+								<h3 class="text-2xl font-semibold">Real-time via WebSocket</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">
+									Live dashboard updates pushed over WebSocket. Sub-second analytical queries, even at billions of events. No polling, no refresh.
+								</p>
+								<div class="mt-8 text-xs uppercase tracking-widest text-emerald-400 font-medium">Live ingestion &bull; Instant dashboards</div>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f4ca;</div>
+								<h3 class="text-2xl font-semibold">Deep engagement metrics</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">
+									Active time tracking (pauses when tab hidden), scroll depth, per-page breakdowns, referrer analysis, geo analytics, and bot detection (55+ patterns).
+								</p>
+								<div class="mt-8 text-xs uppercase tracking-widest text-emerald-400 font-medium">Dimension filtering &bull; CSV export</div>
+							</div>
+						</div>
+						<div class="mt-12 grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f310;</div>
+								<h3 class="text-2xl font-semibold">Combined views</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">
+									Aggregate multiple sites into a single dashboard view. See unified metrics across your web and native properties with one click.
+								</p>
+								<div class="mt-8 text-xs uppercase tracking-widest text-emerald-400 font-medium">Multi-site overview with sparklines</div>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f50d;</div>
+								<h3 class="text-2xl font-semibold">Advanced filtering</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">
+									Filter by exact match, contains, starts-with, or regex across all 11 dimensions. Combine with AND or OR logic and drill into per-page breakdowns.
+								</p>
+								<div class="mt-8 text-xs uppercase tracking-widest text-emerald-400 font-medium">Custom date ranges &bull; Page-level analytics</div>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f6e1;&#xfe0f;</div>
+								<h3 class="text-2xl font-semibold">Multi-tenant security</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">
+									HMAC-signed sessions, UUID-based site isolation, per-site &amp; per-IP rate limiting, bcrypt password hashing. Enterprise-grade by default.
+								</p>
+								<div class="mt-8 text-xs uppercase tracking-widest text-emerald-400 font-medium">Up to 50 sites per team</div>
+							</div>
+						</div>
+					</div>
+				</section>
+				<section id="teams" class="bg-zinc-950 py-24">
+					<div class="max-w-screen-2xl mx-auto px-6">
+						<div class="max-w-2xl mb-12">
+							<div class="text-yellow-400 font-medium tracking-widest text-sm">WORK TOGETHER</div>
+							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3 heading-font">Shared analytics.<br/>Clear permissions.</h2>
+							<p class="mt-6 text-zinc-400 text-xl">Invite colleagues by email and give each person Read only or Full access. Everyone shares the team's current and future sites, goals, funnels, and combined views.</p>
+						</div>
+						<div class="grid md:grid-cols-2 gap-8">
+							<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<h3 class="text-2xl font-semibold text-white">Read only</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">Give colleagues access to analytics, reports, and exports. They can explore results without changing shared sites or settings.</p>
+							</div>
+							<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<h3 class="text-2xl font-semibold text-white">Full access</h3>
+								<p class="mt-4 text-zinc-400 leading-relaxed">Work together on sites, goals, funnels, and combined views. Full-access members can also invite colleagues and manage non-owner members.</p>
+							</div>
+						</div>
+						<p class="mt-8 text-zinc-400 leading-relaxed max-w-2xl">Each team has one protected owner who controls ownership transfer and team deletion. Belong to multiple teams and switch between them from your dashboard.</p>
+						<a href="/documents#teams" class="inline-flex items-center gap-x-2 mt-6 text-yellow-400 hover:text-yellow-300 transition-colors font-medium">Learn how teams and permissions work &rarr;</a>
+					</div>
+				</section>
+				<!-- Behavioral Insights -->
+				<section id="insights" class="bg-black py-24">
+					<div class="max-w-screen-2xl mx-auto px-6">
+						<div class="text-center mb-16">
+							<div class="text-yellow-400 font-medium tracking-widest text-sm">UNDERSTAND YOUR VISITORS</div>
+							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3" style="font-family: 'Space Grotesk', sans-serif;">Behavioral insights.<br/>No extra tracking.</h2>
+							<p class="mt-6 text-zinc-400 text-xl max-w-2xl mx-auto">Journey analysis, conversion funnels, retention cohorts, session exploration, and Core Web Vitals. All powered by the data already collected.</p>
+						</div>
+						<div class="grid md:grid-cols-2 lg:grid-cols-5 gap-6">
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f6a9;</div>
+								<h3 class="text-xl font-semibold">Journey</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Visualize top page-to-page transitions, entry pages, and exit pages. See how visitors navigate through your site.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f3af;</div>
+								<h3 class="text-xl font-semibold">Funnels</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Define multi-step conversion paths and track drop-off at each step. SQLite queries match each visitor's steps in order within a 24-hour window.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f504;</div>
+								<h3 class="text-xl font-semibold">Retention</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Color-coded cohort grid showing what percentage of visitors return over time. Weekly or monthly granularity.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f464;</div>
+								<h3 class="text-xl font-semibold">Sessions</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Browse individual visitor sessions with page-by-page timelines, scroll depth, and engagement time per page.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x26a1;</div>
+								<h3 class="text-xl font-semibold">Performance</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Core Web Vitals (LCP, INP, CLS, FCP, TTFB) collected automatically. Score-colored cards with p75 values and per-page breakdown.
+								</p>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- AI reports and chat -->
+				<section id="ai-reports" class="bg-zinc-950 py-24">
+					<div class="max-w-screen-2xl mx-auto px-6">
+						<div class="text-center mb-16">
+							<div class="text-yellow-400 font-medium tracking-widest text-sm">AI REPORTS &amp; CHAT ON YOUR DEVICE</div>
+							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3" style="font-family: 'Space Grotesk', sans-serif;">Reports and answers.<br/>Generated in your browser.</h2>
+							<p class="mt-6 text-zinc-400 text-xl max-w-2xl mx-auto">Summarize your selected period or ask questions about your analytics. A language model runs in your browser, without sending your analytics or questions to an external AI service.</p>
+						<a href="/local-ai-analytics" class="inline-block mt-6 text-yellow-400 hover:text-yellow-300">Read the local AI article and try the demo &rarr;</a>
+                        </div>
+						<div class="grid md:grid-cols-2 gap-8">
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f9e0;</div>
+								<h3 class="text-xl font-semibold">Runs in your browser</h3>
+								<p class="mt-3 text-sm text-zinc-400">On iPhone and iPad, start with the smallest model. All three choices remain available; loading and generation depend on browser support and available memory.</p>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Choose Qwen3 4B for quality (~2.3 GB), 1.7B for balance (~1 GB), or 0.6B for lighter devices (~400 MB). Your browser suggests a model; you choose what to download. WebGPU runs inference in a worker, with a CPU option for the smallest model.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f512;</div>
+								<h3 class="text-xl font-semibold">Local report generation</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Analytics JSON comes from your dashboard. Model files download from external hosts on first use; inference stays on your device.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f4c4;</div>
+								<h3 class="text-xl font-semibold">Stream &amp; export</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Read a summary of your selected period, highlights grounded in your metrics, and suggested next steps as the report streams. Download the result as a PDF when it is ready.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f4ac;</div>
+								<h3 class="text-xl font-semibold">Ask about your analytics</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Ask “Which hours had the most traffic?” or “What should I investigate?” Chat uses fresh aggregate data for your selected site, period, timezone and filters, with recent conversation for follow-up questions. Load a model in Reports to start; generating a report is optional.
+								</p>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">The conversation stays on the current page and resets when you change the selection or model. Chat is separate from your report PDF.</p>
+								<a href="/documents#ai-reports" class="inline-block mt-4 text-sm text-yellow-400 hover:text-yellow-300 transition-colors">Read the reports and chat guide &rarr;</a>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- UTM Campaign Tracking -->
+				<section class="bg-zinc-950 py-24">
+					<div class="max-w-screen-2xl mx-auto px-6">
+						<div class="text-center mb-16">
+							<div class="text-yellow-400 font-medium tracking-widest text-sm">MEASURE YOUR CAMPAIGNS</div>
+							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3" style="font-family: 'Space Grotesk', sans-serif;">UTM tracking built in.</h2>
+							<p class="mt-6 text-zinc-400 text-xl max-w-2xl mx-auto">Track all 5 standard UTM parameters automatically. See exactly which campaigns, mediums, and sources drive your traffic.</p>
+						</div>
+						<div class="grid md:grid-cols-2 xl:grid-cols-3 gap-8">
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f3f7;&#xfe0f;</div>
+								<h3 class="text-xl font-semibold">All 5 UTM parameters</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Source, medium, campaign, content, and term. Parsed automatically from URL query strings. Also supports <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">ref</code> and <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">source</code> aliases.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f4c8;</div>
+								<h3 class="text-xl font-semibold">Sources with sub-tabs</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									The Sources card shows All, Medium, Campaign, Content, and Term breakdowns. UTM source merges with organic referrer data for a unified view.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f50e;</div>
+								<h3 class="text-xl font-semibold">Filter by campaign</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Filter your entire dashboard by UTM medium or campaign. See exactly which pages, devices, and locations your campaign visitors come from.
+								</p>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- Events & Goals -->
+				<section id="events" class="bg-zinc-950 py-24" style="border-top: 1px solid #1a1a1a;">
+					<div class="max-w-screen-2xl mx-auto px-6">
+						<div class="text-center mb-16">
+							<div class="text-yellow-400 font-medium tracking-widest text-sm">MEASURE CONVERSIONS</div>
+							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3" style="font-family: 'Space Grotesk', sans-serif;">Events, goals, and revenue.</h2>
+							<p class="mt-6 text-zinc-400 text-xl max-w-2xl mx-auto">Go beyond pageviews. Fire custom events, define goals, track outbound clicks and file downloads, and sum revenue in your site&#39;s currency.</p>
+						</div>
+						<div class="grid md:grid-cols-2 lg:grid-cols-4 gap-6">
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f4e1;</div>
+								<h3 class="text-xl font-semibold">Custom events</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									<code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">Nanolytica.track(name, props, &#123; value &#125;)</code> fires any event with up to 10 custom props and an optional numeric value.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f3c1;</div>
+								<h3 class="text-xl font-semibold">Goals &amp; conversion</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Path-match or event-match goals with completions, unique visitors, and conversion rate. Respects period, timezone, and active filters.
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f4b0;</div>
+								<h3 class="text-xl font-semibold">Revenue tracking</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Pass a <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">value</code> on purchase events; totals roll up in your chosen currency (USD, EUR, GBP, JPY, CAD, and more).
+								</p>
+							</div>
+							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+								<div class="w-12 h-12 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl mb-6 text-2xl">&#x1f517;</div>
+								<h3 class="text-xl font-semibold">Auto outbound &amp; 404s</h3>
+								<p class="mt-3 text-sm text-zinc-400 leading-relaxed">
+									Opt in with <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">data-track-outbound</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">data-track-downloads</code>, <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">data-track-404</code>. No extra code.
+								</p>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- Platforms -->
+				<section id="platforms" class="bg-black py-24">
+					<div class="max-w-screen-2xl mx-auto px-6">
+						<div class="text-center mb-16">
+							<div class="text-yellow-400 font-medium tracking-widest text-sm">BEYOND THE BROWSER</div>
+							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3" style="font-family: 'Space Grotesk', sans-serif;">One dashboard for every platform.</h2>
+							<p class="mt-6 text-zinc-400 text-xl max-w-2xl mx-auto">Track websites with a script tag. Integrate apps and devices with Swift, Android, React Native, Go or C SDKs, or use the HTTP API directly.</p>
+						</div>
+						<div class="grid md:grid-cols-4 gap-6">
+							<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 text-center">
+								<div class="text-4xl mb-4">&#x1f4bb;</div>
+								<div class="text-lg font-semibold">Web</div>
+								<p class="mt-3 text-sm text-zinc-400">One script tag. Page views, scroll depth, engagement time, referrers. Zero cookies.</p>
+							</div>
+							<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 text-center">
+								<div class="text-4xl mb-4">&#x1f4f1;</div>
+								<div class="text-lg font-semibold">Mobile</div>
+								<p class="mt-3 text-sm text-zinc-400">Swift, Android and React Native SDKs for screen views and custom events, with bounded queues and opt-out controls.</p>
+							</div>
+							<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 text-center">
+								<div class="text-4xl mb-4">&#x1f4fa;</div>
+								<div class="text-lg font-semibold">Smart TV</div>
+								<p class="mt-3 text-sm text-zinc-400">Android TV, Apple TV, Fire TV. Same collect API, same dashboard, same privacy.</p>
+							</div>
+							<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8 text-center">
+								<div class="text-4xl mb-4">&#x1f9e0;</div>
+								<div class="text-lg font-semibold">IoT</div>
+								<p class="mt-3 text-sm text-zinc-400">Go and C SDKs for connected devices and kiosks. Send pageviews and custom events, or use lightweight JSON directly.</p>
+							</div>
+						</div>
+						<div class="mt-8 text-center">
+							<p class="text-sm text-zinc-400">Configure your analytics endpoint and site UUID. No persistent visitor identifier is added by the SDKs.</p>
+							<a href="/documents#sdks" class="inline-block mt-4 text-yellow-400 hover:text-yellow-300 transition-colors">Explore the five SDKs and setup guides &rarr;</a>
+						</div>
+					</div>
+				</section>
+				<!-- How it works -->
+				<section id="how" class="bg-zinc-950 py-24">
+					<div class="max-w-screen-2xl mx-auto px-6">
+						<div class="grid md:grid-cols-12 gap-16 items-center">
+							<div class="md:col-span-5">
+								<div class="sticky top-24">
+									<div class="uppercase text-yellow-400 text-sm font-medium tracking-widest">3 STEPS. DONE.</div>
+									<h2 class="public-how-title text-6xl font-semibold tracking-tighter leading-none mt-3" style="font-family: 'Space Grotesk', sans-serif;">From signup to your first insight.</h2>
+								</div>
+							</div>
+							<div class="md:col-span-7 space-y-16">
+								<div class="flex gap-4 sm:gap-8">
+									<div class="w-10 h-10 shrink-0 bg-yellow-400 text-zinc-950 font-mono font-bold flex items-center justify-center rounded-2xl text-xl">1</div>
+									<div>
+										<div class="text-xl font-semibold">Sign in to your installation</div>
+										<div class="text-zinc-400 mt-2">
+											Use the administrator credentials configured on your server. Additional accounts and invitations are available when email is configured.
+											<br/>
+											Verify the email code to open your dashboard.
+										</div>
+									</div>
+								</div>
+								<div class="flex gap-4 sm:gap-8">
+									<div class="w-10 h-10 shrink-0 bg-yellow-400 text-zinc-950 font-mono font-bold flex items-center justify-center rounded-2xl text-xl">2</div>
+									<div>
+										<div class="text-xl font-semibold">Add your site or app</div>
+										<div class="text-zinc-400 mt-2 mb-3">For websites, add one script tag:</div>
+										<div class="bg-zinc-900 p-4 rounded-2xl font-mono text-sm text-emerald-300 break-all">
+											&lt;script src="https://analytics.example.com/nanolytica.js" data-site-id="YOUR-UUID" defer&gt;&lt;/script&gt;
+										</div>
+										<div class="text-zinc-400 mt-3">For native apps (mobile, TV, IoT), POST events to <code class="bg-zinc-800 px-1.5 py-0.5 rounded text-xs">/api/collect</code> with your site UUID.</div>
+										<div class="text-xs text-zinc-400 mt-2">Your unique site ID is in the dashboard Setup tab</div>
+									</div>
+								</div>
+								<div class="flex gap-4 sm:gap-8">
+									<div class="w-10 h-10 shrink-0 bg-yellow-400 text-zinc-950 font-mono font-bold flex items-center justify-center rounded-2xl text-xl">3</div>
+									<div>
+										<div class="text-xl font-semibold">Watch privacy-safe insights roll in</div>
+										<div class="text-zinc-400 mt-2">
+											Real-time visitors via WebSocket &bull; Per-page breakdowns &bull; Geo analytics &bull; Custom events &amp; goals with revenue &bull; Combined views &bull; CSV export &bull; Journey, funnels, retention &amp; session explorer
+										</div>
+									</div>
+								</div>
+							</div>
+						</div>
+					</div>
+				</section>
+				<!-- Get Started -->
+				<section id="getstarted" class="bg-zinc-900 py-24">
+					<div class="max-w-6xl mx-auto px-6 text-center">
+						<h2 class="public-section-title text-5xl font-semibold tracking-tighter" style="font-family: 'Space Grotesk', sans-serif;">Start understanding your traffic.</h2>
+						<p class="mt-6 text-zinc-400 text-xl">Privacy-first product analytics on your infrastructure. One binary and SQLite.</p>
+						<div id="why-free" class="mt-8 text-left bg-black border border-zinc-800 rounded-3xl p-8">
+                            <h3 class="text-2xl font-semibold heading-font">Your analytics, on your server.</h3>
+                            <p class="mt-4 text-zinc-400">Nanolytica is open source and self-hosted. You control deployment, backups, access and retention. The application has no subscription or per-pageview billing.</p>
+                            <a href="https://eringen.com/blog/built-a-free-analytics-platform-here-s-why" class="inline-block mt-4 text-yellow-400 hover:text-yellow-300">Read the founder's explanation &rarr;</a>
+                        </div>
+                        <div class="mt-6 flex flex-wrap justify-center gap-6 text-sm text-yellow-400">
+                            <a href="/vs/plausible">Compare with Plausible &rarr;</a>
+                            <a href="/vs/umami">Compare with Umami &rarr;</a>
+                            <a href="/privacy-architecture">Read the privacy architecture &rarr;</a>
+                        </div>
+                        <div class="mt-10 text-left bg-black border border-zinc-800 rounded-3xl p-8">
+                            <div class="text-yellow-400 font-medium tracking-widest text-xs">CHOOSE YOUR STARTING POINT</div>
+                            <h3 class="heading-font text-2xl font-semibold mt-3">Guides for the way you work</h3>
+                            <p class="mt-3 text-zinc-400">Compare tools, plan a SaaS metric model, or understand the hosting and collection choices before you integrate.</p>
+                            <div class="mt-6 grid sm:grid-cols-2 lg:grid-cols-4 gap-3 text-sm">
+                                <a class="text-yellow-400 hover:text-yellow-300" href="/plausible-alternative">Plausible alternative &rarr;</a>
+                                <a class="text-yellow-400 hover:text-yellow-300" href="/umami-alternative">Umami alternative &rarr;</a>
+                                <a class="text-yellow-400 hover:text-yellow-300" href="/posthog-alternative">PostHog alternative &rarr;</a>
+                                <a class="text-yellow-400 hover:text-yellow-300" href="/privacy-friendly-analytics">Privacy-friendly analytics &rarr;</a>
+                                <a class="text-yellow-400 hover:text-yellow-300" href="/self-hosted-analytics">Self-hosted analytics &rarr;</a>
+                                <a class="text-yellow-400 hover:text-yellow-300" href="/cookieless-analytics">Cookieless analytics &rarr;</a>
+                                <a class="text-yellow-400 hover:text-yellow-300" href="/analytics-for-saas">Analytics for SaaS &rarr;</a>
+                            </div>
+                        </div>
+                        <div class="mt-10 mb-12">
+							<a href="/public/7247837a-b94a-4a63-bb84-d199f11d3d5b?site=7247837a-b94a-4a63-bb84-d199f11d3d5b" class="card-hover inline-flex items-center gap-x-4 bg-black border border-yellow-400/40 hover:border-yellow-400 px-8 py-5 rounded-3xl transition-all" style="text-decoration:none;color:inherit">
+								<div class="w-10 h-10 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl text-xl">&#x26a1;</div>
+								<div class="text-left">
+									<div class="text-lg font-semibold text-white">See it in action</div>
+									<div class="text-sm text-zinc-400">Explore a live public dashboard with real data</div>
+								</div>
+								<span class="text-yellow-400 text-2xl ml-2">&rarr;</span>
+							</a>
+						</div>
+						<div class="mt-0 grid grid-cols-1 md:grid-cols-2 gap-6 text-left">
+							<div class="group block bg-black border border-zinc-700 hover:border-yellow-400 p-8 rounded-3xl transition-all">
+								<div class="text-yellow-400 font-medium text-sm mb-2">100% FREE</div>
+								<div class="text-3xl font-semibold group-hover:text-yellow-400 transition-colors">Everything included</div>
+								<p class="mt-4 text-zinc-400">
+									Start with the full feature set at no charge. Collection rate limits keep the service responsive for everyone.
+								</p>
+								<ul class="mt-6 space-y-3 text-sm text-zinc-400">
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> No per-pageview pricing</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Up to 50 sites (web + native)</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Real-time WebSocket dashboard</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Combined views &amp; overview</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Geo, device, referrer filtering</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Per-page breakdowns &amp; CSV export</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Journey, funnels, retention &amp; sessions</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Custom events, goals &amp; revenue tracking</li>
+									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Bot detection (55+ patterns)</li>
+								</ul>
+								<a href="/login" sender="page-content get: /fragments/register apply: inner" push-url="/register" class="mt-8 inline-block px-8 py-3 bg-yellow-400 hover:bg-yellow-300 transition-colors text-zinc-950 font-semibold rounded-3xl text-sm">
+									Open dashboard &rarr;
+								</a>
+							</div>
+							<div class="group block bg-black border border-zinc-700 hover:border-yellow-400 p-8 rounded-3xl transition-all">
+								<div class="text-yellow-400 font-medium text-sm mb-2">ONE COLLECT API</div>
+								<div class="text-3xl font-semibold group-hover:text-yellow-400 transition-colors">Connect your app</div>
+								<p class="mt-4 text-zinc-400">Send screen views and custom events from mobile apps, TVs and connected devices. Use the same dashboard to understand every property.</p>
+								<div class="mt-6 bg-zinc-950 p-4 rounded-2xl font-mono text-sm text-emerald-300">POST /api/collect</div>
+								<p class="mt-4 text-sm text-zinc-400">Find request fields, limits and examples in the integration guide. Your site UUID is available in the dashboard Setup tab.</p>
+								<a href="/documents#native-api" class="inline-block text-sm text-yellow-400 hover:text-yellow-300 mt-6">Read the integration guide &rarr;</a>
+							</div>
+						</div>
+					</div>
+				</section>
+			</main>
+			<!-- Footer -->
+			<footer class="bg-zinc-950 border-t border-zinc-900 py-12">
+				<div class="max-w-screen-2xl mx-auto px-6 flex flex-col md:flex-row justify-between items-center gap-y-6 text-xs text-zinc-400">
+					<div>&copy; 2026 <a href="https://eringen.com" target="_blank" rel="noopener noreferrer" class="hover:text-zinc-200">eringen.com</a> &bull; nanolytica self-hosted</div>
+					<div class="flex gap-x-8">
+						<a href="/documents" sender="page-content get: /fragments/documents apply: inner" push-url="/documents" class="hover:text-zinc-200">Docs</a>
+						<a href="/login" sender="page-content get: /fragments/login apply: inner" push-url="/login" class="hover:text-zinc-200">Sign in</a>
+						<a href="/login" sender="page-content get: /fragments/register apply: inner" push-url="/register" class="hover:text-zinc-200">Register</a>
+					</div>
+					<div>Made for privacy</div>
+				</div>
+			</footer>
+			<script src="/static/js/talkdom.js"></script>
+			<script src="/static/js/smooth-scroll.js"></script>
+			<script src="/static/js/popstate-home.js"></script>
+			<script src="/static/js/mobile-menu.js"></script>
+		</body>
+	</html>
+}

@@ -1,0 +1,1 @@
+(function(){var s=document.documentElement.getAttribute('data-theme');if(s){localStorage.setItem('nanolytica-theme',s)}else{var t=localStorage.getItem('nanolytica-theme');if(t)document.documentElement.setAttribute('data-theme',t)}})();

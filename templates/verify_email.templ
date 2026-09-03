@@ -1,0 +1,55 @@
+package templates
+
+// VerifyEmailResultPage renders the email verification result
+templ VerifyEmailResultPage(success bool, message string) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>Email Verification - Nanolytica</title>
+			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
+			@ThemeScript()
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="public-page text-zinc-200 font-sans overflow-x-clip" style="background:#0a0a0f; font-family: 'Inter', ui-sans-serif, system-ui, sans-serif;">
+			<canvas id="c" class="fixed inset-0" style="z-index:0"></canvas>
+			<script src="/static/js/hero.js"></script>
+			@PublicNav()
+			<main id="page-content" tabindex="-1" class="min-h-screen flex items-center justify-center pt-20 px-4 relative" style="z-index:1">
+			<div class="w-full max-w-sm">
+				<div class="auth-card">
+					<div class="text-center mb-6">
+						<h1 class="text-2xl font-bold heading-font">Nanolytica</h1>
+					</div>
+					if success {
+						<div class="auth-success">
+							{ message }
+						</div>
+						<a
+							href="/dashboard/"
+							class="auth-btn block text-center"
+						>
+							Go to dashboard
+						</a>
+					} else {
+						<div class="auth-error">
+							{ message }
+						</div>
+						<a
+							href="/login"
+							class="auth-btn block text-center"
+						>
+							Back to sign in
+						</a>
+					}
+				</div>
+				<p class="text-center text-xs mt-6" style="color: var(--text-ghost);">Privacy-first analytics</p>
+			</div>
+			</main>
+			<script src="/static/js/mobile-menu.js"></script>
+		</body>
+	</html>
+}

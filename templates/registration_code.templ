@@ -1,0 +1,50 @@
+package templates
+
+templ RegistrationCodePage(email string, csrfToken string, errorMsg string, notice string, canVerify bool, canResend bool) {
+	<!DOCTYPE html>
+	<html lang="en">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<meta name="robots" content="noindex, nofollow"/>
+			<title>Enter your verification code - Nanolytica</title>
+			@ThemeScript()
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="public-page text-zinc-200 font-sans" style="background:#0a0a0f;">
+			@PublicNav()
+			<main id="page-content" tabindex="-1" class="min-h-screen flex items-center justify-center pt-20 px-4">
+				<div class="w-full max-w-sm auth-card">
+					<h1 class="text-2xl font-bold heading-font mb-4">Check your email</h1>
+					<p class="text-sm text-gray-400 mb-2">Enter the six-digit code sent to <strong>{ email }</strong>.</p>
+					<p class="text-sm text-gray-400 mb-4">The code expires in 10 minutes. Your account will be created after verification.</p>
+					if notice != "" {
+						<div class="auth-success" role="status">{ notice }</div>
+					}
+					if !canVerify {
+						<div class="auth-error" role="alert">Too many incorrect attempts. Please start signup again.</div>
+					} else if errorMsg != "" {
+						<div class="auth-error" role="alert">{ errorMsg }</div>
+					}
+					if canVerify {
+						<form method="POST" action="/register/verify">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<label for="code" class="block text-xs uppercase text-gray-400 font-medium mb-2">Verification code</label>
+							<input type="text" id="code" name="code" class="auth-input mb-4" inputmode="numeric" autocomplete="one-time-code" pattern="[0-9]{6}" minlength="6" maxlength="6" placeholder="000000" required autofocus/>
+							<button type="submit" class="auth-btn">Verify and create account</button>
+						</form>
+					}
+					if canResend {
+						<form method="POST" action="/register/resend" class="mt-4">
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<button type="submit" class="auth-btn" style="background:transparent; color:var(--text-muted); border:1px solid var(--border-light);">Send a new code</button>
+						</form>
+						<p class="text-xs text-gray-400 mt-2">Check your spam folder. Wait one minute between requests.</p>
+					}
+					<p class="text-sm text-gray-400 mt-6"><a href="/register" class="auth-link">Start again or use another email</a></p>
+				</div>
+			</main>
+			<script src="/static/js/mobile-menu.js"></script>
+		</body>
+	</html>
+}

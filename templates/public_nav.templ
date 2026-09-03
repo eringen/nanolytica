@@ -1,0 +1,70 @@
+package templates
+
+templ PublicNav() {
+	@PublicNavigation(false)
+}
+
+templ publicNavLink(href string, label string, fragment string, swaps bool) {
+	<a
+		href={ templ.URL(href) }
+		if swaps && fragment != "" {
+			sender={ "page-content get: " + fragment + " apply: inner" }
+			push-url={ href }
+		}
+	>{ label }</a>
+}
+
+templ publicExploreLinks() {
+	<a href="/#insights">Behavioral insights</a>
+	<a href="/#ai-reports">AI reports</a>
+	<a href="/#events">Events &amp; goals</a>
+	<a href="/#platforms">Platforms</a>
+	<a href="/#how">How it works</a>
+	<a href="/#getstarted">Get started</a>
+	<a href="/local-ai-analytics">Local AI article &amp; demo</a>
+	<a href="/privacy-architecture">Privacy architecture</a>
+	<a href="/vs/plausible">Compare with Plausible</a>
+	<a href="/vs/umami">Compare with Umami</a>
+	<a href="/#why-free">Why is it free?</a>
+}
+
+templ PublicNavigation(swaps bool) {
+	<a class="public-skip-link" href="#page-content">Skip to content</a>
+	<nav class="public-nav border-b border-zinc-800 bg-zinc-950/80 backdrop-blur-lg fixed w-full z-50" aria-label="Main navigation">
+		<div class="public-nav-bar max-w-screen-2xl mx-auto">
+			<a href="/" class="public-brand flex items-center gap-x-3" aria-label="Nanolytica home">
+				<span class="w-8 h-8 bg-yellow-500 rounded-2xl flex items-center justify-center text-zinc-950 font-bold text-2xl leading-none pt-0.5" aria-hidden="true">N</span>
+				<span class="text-3xl font-semibold tracking-tighter text-white heading-font">nanolytica</span>
+			</a>
+			<div class="public-nav-desktop">
+				<a href="/#features">Features</a>
+				<details class="public-explore">
+					<summary>Explore <span aria-hidden="true">⌄</span></summary>
+					<div class="public-explore-panel">@publicExploreLinks()
+</div>
+				</details>
+				@publicNavLink("/documents", "Docs", "/fragments/documents", swaps)
+				<a href="/public/7247837a-b94a-4a63-bb84-d199f11d3d5b">Live demo</a>
+			</div>
+			<div class="public-nav-actions">
+				@publicNavLink("/login", "Sign in", "/fragments/login", swaps)
+				@publicNavLink("/register", "Get started free", "/fragments/register", swaps)
+			</div>
+			<button type="button" class="burger-btn" aria-label="Open menu" aria-expanded="false" aria-controls="public-mobile-menu">
+				<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M3 6h18M3 12h18M3 18h18"></path></svg>
+			</button>
+		</div>
+		<div id="public-mobile-menu" class="mobile-menu hidden border-t border-zinc-800 bg-zinc-950">
+			<div class="public-mobile-links">
+				<a href="/#features">Features</a>
+				@publicExploreLinks()
+				@publicNavLink("/documents", "Docs", "/fragments/documents", swaps)
+				<a href="/public/7247837a-b94a-4a63-bb84-d199f11d3d5b">Live demo</a>
+			</div>
+			<div class="public-mobile-actions">
+				@publicNavLink("/login", "Sign in", "/fragments/login", swaps)
+				@publicNavLink("/register", "Get started free", "/fragments/register", swaps)
+			</div>
+		</div>
+	</nav>
+}

@@ -1,0 +1,125 @@
+package templates
+
+// ReportsFragment renders the in-browser AI report generator panel.
+// Inference runs locally via WebGPU or WASM.
+templ ReportsFragment(siteName string, siteType string) {
+	<div id="reports-root" x-data="reportsApp">
+		<div class="report-workspace">
+		<div class="section-card report-controls">
+			<div class="flex items-start justify-between gap-4 flex-wrap">
+				<div>
+					<h2 class="heading-font" style="font-size:1.25rem; margin-bottom:0.25rem;">AI report</h2>
+					<p class="text-sm" style="color: var(--text-muted);">
+						Generate a written summary of { siteName } across the selected period.
+						The model runs entirely in your browser. Analytics are not sent to an AI service.
+					</p>
+					<p class="text-sm mt-2" style="color: var(--text-muted);">We recommend a desktop browser for AI reports and chat. Phones may be slow or reload under memory pressure. Modern tablets may be suitable, depending on browser support and available memory.</p>
+				</div>
+				<div class="flex gap-2 items-center" style="white-space:nowrap;">
+					<span class="text-xs px-2 py-1 rounded" style="background: var(--surface-soft); color: var(--text-muted);" x-text="statusLabel"></span>
+				</div>
+			</div>
+
+			<div class="mt-4">
+				<label for="report-model" class="block text-sm mb-2" style="color: var(--text-bright);">Report model</label>
+				<select id="report-model" x-model="selectedModel" @change="modelChanged" :disabled="busy" aria-describedby="report-model-help report-recommendation" class="date-input" style="width:100%; max-width:32rem;">
+					<template x-for="model in models" :key="model.id">
+						<option :value="model.id" x-text="model.name + ' — ' + model.label + (model.id === recommendedModel ? ' (suggested)' : '')"></option>
+					</template>
+				</select>
+				<p id="report-model-help" class="text-xs mt-2" style="color: var(--text-muted);" x-text="modelDescription"></p>
+				<p id="report-recommendation" class="text-xs mt-2" style="color: var(--text-faint);" x-text="recommendation" aria-live="polite"></p>
+			</div>
+
+			<div class="mt-4" x-show="state === 'idle'" x-cloak>
+				<div class="info-box">
+					<p class="text-sm" style="color: var(--accent-text-soft);">
+						Only the selected model is downloaded when you press Load model.
+						Your browser caches it when space allows. Cached models still need time to load.
+					</p>
+					<button type="button" class="btn-primary mt-3" @click="downloadModel" :disabled="busy" aria-describedby="report-recommendation">
+						Load model
+					</button>
+				</div>
+			</div>
+
+			<div class="mt-4" x-show="state === 'downloading'" x-cloak>
+				<div class="text-xs mb-2" style="color: var(--text-muted);">
+					Loading model — <span x-text="downloadPct"></span>%
+				</div>
+				<div style="height:6px; background:var(--surface-soft); border-radius:3px; overflow:hidden;">
+					<div :style="`width:${downloadPct}%; height:100%; background:var(--accent);`"></div>
+				</div>
+			</div>
+
+			<div class="mt-4" x-show="state === 'ready' || state === 'generating' || state === 'done'" x-cloak>
+				<div class="flex gap-2 flex-wrap">
+					<button type="button" class="btn-primary" @click="generate" :disabled="busy">
+						<span x-show="state !== 'generating'">Generate report</span>
+						<span x-show="state === 'generating'" x-cloak>Generating…</span>
+					</button>
+					<button type="button" class="btn-secondary" @click="downloadPDF" :disabled="state !== 'done' || !output">
+						Download PDF
+					</button>
+				</div>
+				<p class="text-xs mt-2" style="color: var(--text-ghost);">
+					Report generated locally — never sent anywhere.
+				</p>
+			</div>
+
+			<div x-show="errorMsg" x-cloak class="auth-error mt-4">
+				<span x-text="errorMsg"></span>
+				<button type="button" class="btn-secondary mt-2" x-show="runtimeKind === 'webgpu'" @click="useCPU" :disabled="busy">Use Qwen3 0.6B on CPU (~640 MB)</button>
+			</div>
+
+			<details x-show="diagnosticText" x-cloak class="mt-4 report-diagnostic">
+				<summary class="text-sm">Last AI diagnostic</summary>
+				<p class="text-xs mt-2" style="color:var(--text-muted);">Saved only in this tab. No analytics, questions, answers or account details. An interrupted task may mean a reload, navigation or browser termination; its cause is unknown.</p>
+				<button type="button" class="btn-secondary mt-2" @click="copyDiagnostic">Copy diagnostic</button>
+				<p role="status" class="text-xs mt-2" x-text="diagnosticStatus"></p>
+				<label for="ai-diagnostic" class="block text-xs mt-2">Diagnostic details</label>
+				<textarea id="ai-diagnostic" readonly rows="12" :value="diagnosticText" class="input-field" style="width:100%; font-family:monospace;"></textarea>
+			</details>
+
+		</div>
+		<div class="report-reading">
+			<div class="section-card report-result" x-show="state === 'generating' || state === 'done' || output" x-cloak>
+				<div class="report-output markdown-body" style="font-family:'Inter',ui-sans-serif,system-ui,sans-serif; line-height:1.6; padding:1rem; background:var(--surface-soft); color:var(--text-secondary); border:1px solid var(--border-light); border-radius:6px; min-height:120px;">
+					<div x-show="state === 'generating' && !output" class="flex items-center gap-3" style="padding:0.5rem 0;">
+						<span class="report-spinner" aria-hidden="true"></span>
+						<span style="color:var(--text-muted);">Warming up the model…</span>
+					</div>
+					<div x-show="output" x-html="outputHtml"></div>
+				</div>
+			</div>
+			<section class="section-card report-chat" aria-labelledby="report-chat-title">
+				<div class="flex items-center justify-between gap-3 flex-wrap">
+					<h2 id="report-chat-title">Ask about your analytics</h2>
+					<button type="button" class="btn-secondary" @click="clearChat" :disabled="busy || (!chatTurns.length && !chatError)">Clear chat</button>
+				</div>
+				<p class="text-sm" style="color:var(--text-muted);">Ask about the selected site, period and filters. Answers run locally using the model you load. Changing the selection starts a new conversation.</p>
+				<p class="text-xs mt-3" x-show="chatContext" x-text="chatContext" style="color:var(--text-muted); overflow-wrap:anywhere;"></p>
+				<div class="report-chat-history" role="log" aria-label="Analytics conversation" aria-live="polite">
+					<template x-for="(turn, index) in chatTurns" :key="index">
+						<div class="report-chat-turn">
+							<p class="report-chat-question"><strong>You</strong><span x-text="turn.question"></span></p>
+							<div class="markdown-body report-chat-answer" x-html="chatMarkdown(turn.answer)"></div>
+						</div>
+					</template>
+				</div>
+				<p x-show="chatBusy" x-cloak class="text-sm mt-3" role="status">Answering with the selected analytics…</p>
+				<div x-show="chatAnswer" x-cloak class="markdown-body report-chat-answer" x-html="chatMarkdown(chatAnswer)"></div>
+				<p x-show="chatError" x-cloak x-text="chatError" class="auth-error mt-3" role="alert"></p>
+				<form @submit.prevent="askQuestion" class="report-chat-form">
+					<label for="report-question" class="text-sm">Your question</label>
+					<textarea id="report-question" class="input-field" rows="3" maxlength="1000" x-model="chatQuestion" :disabled="busy || (state !== 'ready' && state !== 'done')" placeholder="Which days had the most traffic?" @keydown.enter="if (!$event.shiftKey && !$event.isComposing) { $event.preventDefault(); askQuestion(); }" aria-describedby="report-chat-help"></textarea>
+					<div class="flex items-center justify-between gap-3 flex-wrap">
+						<p id="report-chat-help" class="text-xs" style="color:var(--text-muted);" x-text="state === 'idle' ? 'Load a model to start. No report generation is needed.' : 'Enter to ask · Shift+Enter for a new line. Check answers against the dashboard.'"></p>
+						<button type="submit" class="btn-primary" :disabled="busy || !chatQuestion.trim() || (state !== 'ready' && state !== 'done')">Ask</button>
+					</div>
+				</form>
+			</section>
+		</div>
+		</div>
+	</div>
+}

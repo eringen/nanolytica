@@ -1,0 +1,179 @@
+package templates
+
+import (
+	"encoding/json"
+	"fmt"
+)
+
+templ VisitorComparison(stats *StatsViewModel, siteType string) {
+	<details open class="section-card dashboard-comparison-panel" :open="$store.dash.visitorComparisonOpen" @toggle="$store.dash.visitorComparisonOpen = $el.open">
+		<summary>Period comparison</summary>
+		if stats.Previous == nil {
+			<p class="text-xs mt-3">Comparison unavailable.</p>
+		} else {
+			<p class="text-xs mt-3" style="overflow-wrap:anywhere;">Previous: { stats.PreviousRange }. Equal elapsed duration; partial days and weekday mix can differ.</p>
+			<div style="overflow-x:auto;">
+				<table class="data-table">
+					<thead><tr><th>Metric</th><th>Current</th><th>Previous</th><th>Change</th></tr></thead>
+					<tbody>
+						@VisitorComparisonRow("Unique visitors", stats.UniqueVisitors, stats.Previous.UniqueVisitors, "")
+						if siteType == "native" {
+							@VisitorComparisonRow("Events", stats.TotalViews, stats.Previous.TotalViews, "")
+						} else {
+							@VisitorComparisonRow("Pageviews", stats.TotalViews, stats.Previous.TotalViews, "")
+						}
+						if stats.DurationSamples > 0 && stats.Previous.DurationSamples > 0 {
+							@VisitorComparisonRow("Measured engagement (seconds)", stats.AvgDuration, stats.Previous.AvgDuration, "s")
+						} else {
+							<tr><td>Measured engagement</td><td colspan="3">Comparison unavailable: one or both periods have no measured samples.</td></tr>
+						}
+						if siteType != "native" {
+							if stats.ScrollSamples > 0 && stats.Previous.ScrollSamples > 0 {
+								@VisitorComparisonRow("Average scroll depth (%)", stats.AvgScrollDepth, stats.Previous.AvgScrollDepth, " pp")
+							} else {
+								<tr><td>Average scroll depth</td><td colspan="3">Comparison unavailable: one or both periods have no measured samples.</td></tr>
+							}
+						}
+					</tbody>
+				</table>
+			</div>
+			<p class="text-xs mt-2">Engagement and scroll averages depend on measured samples. Changes are observations, not quality ratings.</p>
+		}
+	</details>
+}
+
+templ VisitorComparisonRow(label string, current, previous int, unit string) {
+	<tr><td>{ label }</td><td>{ fmt.Sprint(current) }</td><td>{ fmt.Sprint(previous) }</td><td>@MetricDelta(current, previous, unit)</td></tr>
+}
+
+templ MetricDelta(current, previous int, unit string) {
+	<span class={ MetricChangeClass(current, previous) } title="Change from previous equal-length period">
+		if current > previous {
+			<span aria-label="Increased">↑ </span>
+		} else if current < previous {
+			<span aria-label="Decreased">↓ </span>
+		}
+		{ MetricChange(current, previous, unit) }
+	</span>
+}
+
+templ VisitorTiming(timing *VisitorTimingViewModel) {
+	<details open class="section-card dashboard-timing-panel" :open="$store.dash.visitorTimingOpen" @toggle="$store.dash.visitorTimingOpen = $el.open">
+		<summary>Traffic timing</summary>
+		if timing == nil {
+			<p class="text-xs mt-3">Timing unavailable.</p>
+		} else {
+			<p class="text-xs mt-3">{ timing.Timezone } · total views in the selected interval. Partial days and unequal weekday coverage affect ranks. A peak does not establish a recurring pattern or a campaign effect.</p>
+			<div class="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
+				@VisitorTimingList("Busiest hours", timing.Hours)
+				@VisitorTimingList("Busiest weekdays", timing.Weekdays)
+				@VisitorTimingList("Standout dates", timing.Dates)
+			</div>
+			<div class="visitor-timing-averages mt-4">
+				<h3>Compare average activity</h3>
+				<p class="text-xs mt-3">Average views per covered clock hour or calendar day, including periods with zero traffic. Partial hours/days are weighted by coverage; repeated daylight-saving hours count twice. Future time is excluded. Very short periods can produce unstable averages.</p>
+				<div class="grid grid-cols-1 md:grid-cols-2 gap-4 mt-3">
+					@VisitorAverageList("Views per covered hour", timing.HourAverages)
+					@VisitorAverageList("Views per covered weekday", timing.WeekdayAverages)
+				</div>
+			</div>
+		}
+	</details>
+}
+
+templ VisitorActivityGrid(timing *VisitorTimingViewModel) {
+	<details open class="section-card visitor-grid-panel" :open="$store.dash.visitorGridOpen" @toggle="$store.dash.visitorGridOpen = $el.open">
+		<summary>Weekday and hour activity</summary>
+		if timing != nil && len(timing.Grid) > 0 {
+			<p class="text-xs mt-3">Views per covered hour in { timing.Timezone }. Stronger shading means a higher average. Zero means covered time without traffic; a dash means no covered time. Partial hours are weighted and repeated daylight-saving hours count twice. Hover or tap a cell for details. Focus the chart and use arrow keys to explore every hour.</p>
+			<div id="activity-heatmap" class="activity-heatmap" data-activity={ activityGridJSON(timing.Grid) } data-timezone={ timing.Timezone }></div>
+			<details class="activity-values" id="activity-values">
+				<summary>View exact values</summary>
+				<div class="timing-grid-scroll" tabindex="0" role="region" aria-label="Weekday and hour activity table">
+					<table class="timing-grid">
+						<caption class="sr-only">Average views per covered hour, with totals and coverage</caption>
+						<thead>
+							<tr>
+								<th scope="col">Day / hour</th>
+								for hour := 0; hour < 24; hour++ {
+									<th scope="col">{ fmt.Sprintf("%02d", hour) }</th>
+								}
+							</tr>
+						</thead>
+						<tbody>
+							for _, day := range timing.Grid {
+								<tr>
+									<th scope="row">{ day.Name }</th>
+									for _, cell := range day.Cells {
+										<td data-level={ fmt.Sprint(cell.Level) }>
+											if cell.CoveredHours == 0 {
+												<span aria-label="No covered time">—</span>
+											} else {
+												<span>{ fmt.Sprintf("%.1f", cell.Average) }</span>
+												<span class="timing-grid-detail">{ fmt.Sprint(cell.Views) } views<br/>{ fmt.Sprintf("%.2f", cell.CoveredHours) } h</span>
+											}
+										</td>
+									}
+								</tr>
+							}
+						</tbody>
+					</table>
+				</div>
+			</details>
+		} else {
+			<p class="text-xs mt-3">Activity grid unavailable.</p>
+		}
+	</details>
+}
+
+templ VisitorAverageList(title string, rows []TimingAverageViewModel) {
+	<div>
+		<h3>{ title }</h3>
+		if len(rows) == 0 {
+			<p class="text-xs">No measured activity available.</p>
+		}
+		<table class="data-table"><tbody>
+			for _, row := range rows {
+				<tr><td>{ row.Name }</td><td class="text-right">{ fmt.Sprintf("%.1f", row.Average) } avg · { formatNumber(row.Views) } total</td></tr>
+			}
+		</tbody></table>
+	</div>
+}
+
+templ VisitorTimingList(title string, rows []DailyViewViewModel) {
+	<div>
+		<h3>{ title }</h3>
+		if len(rows) == 0 {
+			<p class="text-xs">No pageviews recorded.</p>
+		}
+		<table class="data-table"><tbody>
+			for _, row := range rows {
+				<tr><td>{ row.Date }</td><td class="text-right">{ formatNumber(row.Views) } views</td></tr>
+			}
+		</tbody></table>
+	</div>
+}
+
+templ VisitorCoverage(stats *StatsViewModel, siteType string) {
+	<details open class="section-card dashboard-coverage-panel" :open="$store.dash.visitorCoverageOpen" @toggle="$store.dash.visitorCoverageOpen = $el.open">
+		<summary>Measurement coverage</summary>
+		if stats.Coverage == nil {
+			<p class="text-xs mt-3">Coverage unavailable.</p>
+		} else {
+			<div class="mt-3">
+				<p>Country recorded: { TrafficShare(stats.Coverage.KnownCountryViews, stats.TotalViews) } ({ fmt.Sprint(stats.Coverage.KnownCountryViews) } / { fmt.Sprint(stats.TotalViews) } recorded views).</p>
+				if siteType != "native" {
+					<p>Page sample ID present: { TrafficShare(stats.Coverage.IdentifiedViews, stats.TotalViews) } ({ fmt.Sprint(stats.Coverage.IdentifiedViews) } / { fmt.Sprint(stats.TotalViews) } recorded views).</p>
+					<p>Engagement update received: { TrafficShare(stats.Coverage.EngagedPages, stats.Coverage.IdentifiedPages) } ({ fmt.Sprint(stats.Coverage.EngagedPages) } / { fmt.Sprint(stats.Coverage.IdentifiedPages) } distinct identified pages).</p>
+					<p class="text-xs mt-3">Page sample IDs join a page's updates; they do not identify people. Engagement coverage excludes legacy and pixel-only records without page IDs. Zero denominators are unavailable, shown as a dash.</p>
+				}
+				<p class="text-xs mt-3">These describe recorded traffic, not the percentage of all real visits captured. Unknown country alone does not prove a tracking fault. Dimension bars show rank relative to the largest row; percentages use all filtered views.</p>
+			</div>
+		}
+	</details>
+}
+
+func activityGridJSON(rows []TimingGridDay) string {
+	data, _ := json.Marshal(rows)
+	return string(data)
+}

@@ -1,0 +1,22 @@
+package templates
+
+// Dashboard renders the main analytics dashboard page
+templ Dashboard(userName string, userEmail string, sites []SiteViewModel, combinedViews []CombinedViewViewModel, currentSiteID string, csrfToken string, emailVerified bool, theme string, chartMetrics string, timezone string, version string, commit string, deployDate string, verifyDeadline string) {
+	if len(sites) == 0 {
+		@Layout("Nanolytica Dashboard", "welcome", userName, userEmail, sites, combinedViews, currentSiteID, csrfToken, emailVerified, theme, chartMetrics, timezone, version, commit, deployDate, verifyDeadline) {
+			@WelcomePage()
+		}
+	} else {
+		@Layout("Nanolytica Dashboard", "visitors", userName, userEmail, sites, combinedViews, currentSiteID, csrfToken, emailVerified, theme, chartMetrics, timezone, version, commit, deployDate, verifyDeadline) {
+			@ContentContainer()
+		}
+	}
+}
+
+// PublicDashboard renders the public read-only dashboard for a single site
+templ PublicDashboard(siteName string, siteID string, siteType string, version string, commit string, deployDate string) {
+	@PublicLayout(siteName + " - Nanolytica", siteName, siteID, siteType, "/public/" + siteID, version, commit, deployDate) {
+		@PeriodSelector("week")
+		@ContentContainer()
+	}
+}

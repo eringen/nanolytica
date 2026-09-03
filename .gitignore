@@ -239,3 +239,10 @@ static/js/dashboard.js
 
 /test-results/
 /playwright-report/
+
+/static/wasm/
+!static/js/theme.js
+!static/js/hero.js
+!static/js/mobile-menu.js
+!static/js/popstate-home.js
+!static/js/smooth-scroll.js

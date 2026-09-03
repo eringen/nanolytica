@@ -1,0 +1,202 @@
+package templates
+
+templ TeamSelector() {
+	if len(CurrentTeam(ctx).Teams) > 0 {
+		<div class="team-selector">
+			<label for="team-selector">Team</label>
+			<select id="team-selector" class="site-select" @change="window.location.href='/dashboard/?team='+encodeURIComponent($el.value)">
+				for _, team := range CurrentTeam(ctx).Teams {
+					<option value={ team.ID } selected?={ team.ID == CurrentTeam(ctx).ID }>{ team.Name }</option>
+				}
+			</select>
+			if !CurrentTeam(ctx).CanEdit {
+				<span class="team-role">Read only</span>
+			}
+		</div>
+	}
+}
+
+templ TeamCSRF(token string) {
+	<input type="hidden" name="_csrf" value={ token }/>
+}
+
+templ TeamPage(userName, userEmail, theme, chartMetrics, timezone, version, commit, deployDate string, data TeamPanelView) {
+	@Layout("Team - Nanolytica", "settings", userName, userEmail, nil, nil, "", data.CSRF, true, theme, chartMetrics, timezone, version, commit, deployDate, "") {
+		<div class="settings-layout">
+			<nav class="settings-nav">
+				<a href={ templ.URL(TeamURL(ctx, "/dashboard/settings")) } class="settings-nav-item">Account settings</a>
+				<a href={ templ.URL(TeamURL(ctx, "/dashboard/team")) } class="settings-nav-item active" aria-current="page">Team</a>
+			</nav>
+			<div class="settings-content">
+				<div class="settings-section team-section">
+					<h1 class="settings-section-title">Team</h1>
+					if data.Message != "" {
+						<p class="auth-success" role="status">{ data.Message }</p>
+					}
+					if data.Error != "" {
+						<p class="auth-error" role="alert">{ data.Error }</p>
+					}
+					if CurrentTeam(ctx).ID != "" {
+						<h2>{ CurrentTeam(ctx).Name }</h2>
+						<p class="team-help">Members have access to all current and future sites in this team. Read-only members can view analytics and export data. Full-access members can manage sites, settings, and members.</p>
+						if CurrentTeam(ctx).CanEdit {
+							<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/invite")) } class="team-form">
+								@TeamCSRF(data.CSRF)
+								<label>Email address<input type="email" name="email" required maxlength="254" autocomplete="email" class="auth-input" placeholder="colleague@example.com"/></label>
+								<label>Access<select name="role" class="site-select"><option value="read">Read only</option><option value="full">Full access</option></select></label>
+								<button type="submit" class="btn-confirm">Send invitation</button>
+							</form>
+						}
+						<h3>Members</h3>
+						<div class="team-list">
+							for _, member := range data.Members {
+								<div class="team-row">
+									<div class="team-person"><strong>{ member.Name }</strong><span>{ member.Email }</span></div>
+									if member.Owner {
+										<span class="team-role">Owner</span>
+									} else if CurrentTeam(ctx).CanEdit {
+										<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/member")) } class="team-actions">
+											@TeamCSRF(data.CSRF)
+											<input type="hidden" name="member" value={ member.ID }/>
+											<select name="role" class="site-select" aria-label={ "Access for " + member.Email }><option value="read" selected?={ member.Role == "read" }>Read only</option><option value="full" selected?={ member.Role == "full" }>Full access</option></select>
+											<button type="submit" class="btn-confirm">Save</button>
+										</form>
+										<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/member")) } @submit="if (!confirm('Remove this member from the team?')) $event.preventDefault()">
+											@TeamCSRF(data.CSRF)
+											<input type="hidden" name="member" value={ member.ID }/><input type="hidden" name="role" value="remove"/>
+											<button type="submit" class="btn-cancel">Remove</button>
+										</form>
+									} else {
+										<span class="team-role">{ TeamRoleLabel(member.Role) }</span>
+									}
+								</div>
+							}
+						</div>
+						if CurrentTeam(ctx).CanEdit {
+							<h3>Pending invitations</h3>
+							if len(data.Invitations)==0 {
+								<p class="team-help">No pending invitations.</p>
+							}
+							for _, invitation := range data.Invitations {
+								<div class="team-row">
+									<div class="team-person">
+										<strong>{ invitation.Email }</strong>
+										<span>
+											{ TeamRoleLabel(invitation.Role) } ·
+											if invitation.Expired {
+												<span>Expired</span>
+											} else {
+												<span>Expires { invitation.Expires }</span>
+											}
+										</span>
+									</div>
+									<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/invite")) }>
+										@TeamCSRF(data.CSRF)
+										<input type="hidden" name="email" value={ invitation.Email }/><input type="hidden" name="role" value={ invitation.Role }/>
+										<button type="submit" class="btn-confirm">Resend</button>
+									</form>
+									<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/revoke")) }>
+										@TeamCSRF(data.CSRF)
+										<input type="hidden" name="invitation" value={ invitation.ID }/>
+										<button type="submit" class="btn-cancel">Revoke</button>
+									</form>
+								</div>
+							}
+						}
+						if CurrentTeam(ctx).Owner {
+							<details class="team-danger">
+								<summary>Ownership and team deletion</summary>
+								if len(data.Members)>1 {
+									<h3>Transfer ownership</h3>
+									<p class="team-help">The new owner controls team deletion and ownership. You will remain a full-access member.</p>
+									<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/transfer")) } class="team-form" @submit="if (!confirm('Transfer ownership to this member?')) $event.preventDefault()">
+										@TeamCSRF(data.CSRF)
+										<label>
+											New owner
+											<select name="member" required class="site-select">
+												for _, member := range data.Members {
+													if !member.Owner {
+														<option value={ member.ID }>{ member.Email }</option>
+													}
+												}
+											</select>
+										</label>
+										<button type="submit" class="btn-confirm">Transfer ownership</button>
+									</form>
+								}
+								<h3>Delete team</h3>
+								<p class="team-help">This permanently removes this team, its sites, goals, funnels, shared views, and invitations. Members keep their personal accounts. Site tracking will stop. Historical analytics remain in storage until the existing retention period expires.</p>
+								<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/delete")) } class="team-form">
+									@TeamCSRF(data.CSRF)
+									<label>Type the team name<input name="confirm_name" required autocomplete="off" class="auth-input"/></label>
+									<label>Your current password<input type="password" name="password" required autocomplete="current-password" class="auth-input"/></label>
+									<button type="submit" class="btn-cancel">Delete team permanently</button>
+								</form>
+							</details>
+						} else {
+							<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/leave")) } class="team-danger" @submit="if (!confirm('Leave this team? You will need a new invitation to return.')) $event.preventDefault()">
+								@TeamCSRF(data.CSRF)
+								<button type="submit" class="btn-cancel">Leave team</button>
+							</form>
+						}
+					} else {
+						<p class="team-help">You do not belong to a team yet. Accept an email invitation or create a team below.</p>
+					}
+					<details class="team-danger" open?={ CurrentTeam(ctx).ID == "" }>
+						<summary>Create a team</summary>
+						<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/team/create")) } class="team-form">
+							@TeamCSRF(data.CSRF)
+							<label>Team name<input name="name" required maxlength="100" class="auth-input"/></label><button type="submit" class="btn-confirm">Create team</button>
+						</form>
+					</details>
+				</div>
+			</div>
+		</div>
+	}
+}
+
+templ InvitationPage(team, email, role, csrf, token, problem string, ready bool, signedIn ...string) {
+	<!DOCTYPE html>
+	<html lang="en" data-theme="nanolytica">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<meta name="robots" content="noindex,nofollow"/>
+			<meta name="referrer" content="no-referrer"/>
+			<title>Team invitation - Nanolytica</title>
+			@ThemeScript()
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="auth-body">
+			<main class="team-invitation auth-card">
+				<h1 class="settings-section-title">Team invitation</h1>
+				if problem!="" {
+					<p class="auth-error" role="alert">{ problem }</p>
+				}
+				if team!="" {
+					<h2>{ team }</h2>
+					<p class="team-help">Invited email: <strong>{ email }</strong></p>
+					<p class="team-help">{ TeamRoleLabel(role) } access to all current and future sites in this team.</p>
+					if ready {
+						<form method="POST" action="/invite">
+							@TeamCSRF(csrf)
+							<input type="hidden" name="token" value={ token }/><button type="submit" class="btn-confirm">Accept invitation</button>
+						</form>
+					} else if len(signedIn)>0 && signedIn[0]!="" {
+						<p class="team-help">Currently signed in as { signedIn[0] }.</p>
+						if signedIn[0] == email {
+							<a href="/verify-pending" class="btn-confirm">Verify your email</a>
+						}
+						<form method="POST" action="/logout">
+							@TeamCSRF(csrf)
+							<button type="submit" class="btn-cancel">Sign out to switch accounts</button>
+						</form>
+					} else {
+						<div class="team-actions"><a href="/login" class="btn-confirm">Sign in</a><a href="/register" class="btn-cancel">Create account</a></div>
+					}
+				}
+				<p class="team-help"><a href="/dashboard/">Go to dashboard</a></p>
+			</main>
+		</body>
+	</html>
+}

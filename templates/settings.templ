@@ -1,0 +1,262 @@
+package templates
+
+import "strconv"
+
+func tzSelectInit(tz string) string {
+	if tz != "" {
+		return "$el.value = '" + tz + "';"
+	}
+	return "try { $el.value = Intl.DateTimeFormat().resolvedOptions().timeZone; } catch {};"
+}
+
+func settingsInitialPanel(deleteError string) string {
+	if deleteError != "" {
+		return "{ panel: 'danger' }"
+	}
+	return "{ panel: 'profile' }"
+}
+
+func settingsInitPanel() string {
+	return "let p = new URLSearchParams(window.location.search); if (p.get('password') === 'changed') panel = 'password'; else if (p.get('profile') === 'updated') panel = 'profile'; else if (p.get('section')) panel = p.get('section');"
+}
+
+// SettingsPage renders the account settings page with sidebar navigation
+templ SettingsPage(userName string, userEmail string, sites []SiteViewModel, combinedViews []CombinedViewViewModel, currentSiteID string, csrfToken string, emailVerified bool, theme string, chartMetrics string, timezone string, version string, commit string, deployDate string, verifyDeadline string, nameSuccess bool, passwordError string, passwordSuccess bool, deleteError string) {
+	@Layout("Settings - Nanolytica", "settings", userName, userEmail, sites, combinedViews, currentSiteID, csrfToken, emailVerified, theme, chartMetrics, timezone, version, commit, deployDate, verifyDeadline) {
+		<div x-data={ settingsInitialPanel(deleteError) } x-init={ settingsInitPanel() } class="settings-layout">
+			<!-- Sidebar navigation -->
+			<nav class="settings-nav">
+				<a href={ templ.URL(TeamURL(ctx, "/dashboard/team")) } class="settings-nav-item">Team</a>
+				<button type="button" class="settings-nav-item" :class="{ 'active': panel === 'profile' }" @click="panel = 'profile'">Profile</button>
+				<button type="button" class="settings-nav-item" :class="{ 'active': panel === 'sites' }" @click="panel = 'sites'">
+					Sites
+					<span class="settings-nav-badge">{ strconv.Itoa(len(sites)) }</span>
+				</button>
+				<button type="button" class="settings-nav-item" :class="{ 'active': panel === 'appearance' }" @click="panel = 'appearance'">Appearance</button>
+				<button type="button" class="settings-nav-item" :class="{ 'active': panel === 'password' }" @click="panel = 'password'">Password</button>
+				<button type="button" class="settings-nav-item settings-nav-danger" :class="{ 'active': panel === 'danger' }" @click="panel = 'danger'">Delete Account</button>
+			</nav>
+			<!-- Content panels -->
+			<div class="settings-content">
+				<!-- Profile -->
+				<div class="settings-panel" x-show="panel === 'profile'" x-cloak>
+					<div class="settings-section">
+						<h3 class="settings-section-title">Profile</h3>
+						if nameSuccess {
+							<div class="auth-success">Name updated successfully.</div>
+						}
+						<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/settings/profile")) }>
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-4">
+								<label for="full_name" class="settings-label">Full Name</label>
+								<input
+									type="text"
+									id="full_name"
+									name="full_name"
+									required
+									autocomplete="name"
+									class="auth-input"
+									value={ userName }
+								/>
+							</div>
+							<div class="mb-4">
+								<label class="settings-label">Email</label>
+								<p class="text-sm" style="color: var(--text-secondary);">{ userEmail }</p>
+							</div>
+							<button type="submit" class="btn-confirm">Save</button>
+						</form>
+					</div>
+				</div>
+				<!-- Sites -->
+				<div class="settings-panel" x-show="panel === 'sites'" x-cloak>
+					<div class="settings-section">
+						<h3 class="settings-section-title">Sites</h3>
+						if len(sites) == 0 {
+							<p class="text-sm mb-4" style="color: var(--text-muted);">No sites yet.</p>
+						} else {
+							<div class="mb-4" id="settings-site-list">
+								for _, site := range sites {
+									<div class="settings-site-row" data-settings-site-id={ site.ID }>
+										<div class="settings-site-info">
+											<span class="text-sm font-medium" style="color: var(--text-bright);">{ site.Name }</span>
+											<span class="text-xs" style="color: var(--text-ghost);">{ site.ID }</span>
+										</div>
+										if CanEditTeam(ctx) {
+											<button type="button" class="settings-site-delete" @click={ "$store.dash.site = '" + site.ID + "'; $store.modals.deleteSite = true" } title="Delete site">&times;</button>
+										}
+									</div>
+								}
+							</div>
+						}
+						if CanEditTeam(ctx) {
+							<button type="button" class="btn-confirm" @click="$store.modals.addSite = true">Add Site</button>
+						}
+					</div>
+				</div>
+				<!-- Appearance -->
+				<div class="settings-panel" x-show="panel === 'appearance'" x-cloak>
+					<div class="settings-section">
+						<h3 class="settings-section-title">Appearance</h3>
+						<div class="settings-row">
+							<label class="settings-label" for="theme-select">Theme</label>
+							<select id="theme-select" class="site-select" data-theme-selector @change="$store.dash.setTheme($el.value)" x-init="$el.value = localStorage.getItem('nanolytica-theme') || 'nanolytica'">
+								<option value="nanolytica">Nanolytica</option>
+								<option value="nord">Nord</option>
+								<option value="solarized-light">Solarized Light</option>
+								<option value="adwaita">Adwaita</option>
+							</select>
+						</div>
+						<div class="settings-row" style="margin-top: 1rem;">
+							<label class="settings-label" for="tz-select">Timezone</label>
+							<select id="tz-select" class="site-select" @change="$store.dash.setTimezone($el.value)" x-init={ tzSelectInit(timezone) }>
+								<option value="">Auto-detect</option>
+								<optgroup label="Common">
+									<option value="UTC">UTC</option>
+									<option value="US/Eastern">US / Eastern</option>
+									<option value="US/Central">US / Central</option>
+									<option value="US/Mountain">US / Mountain</option>
+									<option value="US/Pacific">US / Pacific</option>
+									<option value="Europe/London">Europe / London</option>
+									<option value="Europe/Berlin">Europe / Berlin</option>
+									<option value="Europe/Paris">Europe / Paris</option>
+									<option value="Europe/Istanbul">Europe / Istanbul</option>
+									<option value="Europe/Moscow">Europe / Moscow</option>
+								</optgroup>
+								<optgroup label="Americas">
+									<option value="America/New_York">America / New York</option>
+									<option value="America/Chicago">America / Chicago</option>
+									<option value="America/Denver">America / Denver</option>
+									<option value="America/Los_Angeles">America / Los Angeles</option>
+									<option value="America/Anchorage">America / Anchorage</option>
+									<option value="America/Toronto">America / Toronto</option>
+									<option value="America/Sao_Paulo">America / São Paulo</option>
+									<option value="America/Mexico_City">America / Mexico City</option>
+									<option value="America/Argentina/Buenos_Aires">America / Buenos Aires</option>
+									<option value="Pacific/Honolulu">Pacific / Honolulu</option>
+								</optgroup>
+								<optgroup label="Europe &amp; Africa">
+									<option value="Europe/Amsterdam">Europe / Amsterdam</option>
+									<option value="Europe/Rome">Europe / Rome</option>
+									<option value="Europe/Madrid">Europe / Madrid</option>
+									<option value="Europe/Stockholm">Europe / Stockholm</option>
+									<option value="Europe/Warsaw">Europe / Warsaw</option>
+									<option value="Europe/Athens">Europe / Athens</option>
+									<option value="Europe/Helsinki">Europe / Helsinki</option>
+									<option value="Europe/Bucharest">Europe / Bucharest</option>
+									<option value="Africa/Cairo">Africa / Cairo</option>
+									<option value="Africa/Johannesburg">Africa / Johannesburg</option>
+									<option value="Africa/Lagos">Africa / Lagos</option>
+								</optgroup>
+								<optgroup label="Asia &amp; Pacific">
+									<option value="Asia/Dubai">Asia / Dubai</option>
+									<option value="Asia/Kolkata">Asia / Kolkata</option>
+									<option value="Asia/Shanghai">Asia / Shanghai</option>
+									<option value="Asia/Hong_Kong">Asia / Hong Kong</option>
+									<option value="Asia/Tokyo">Asia / Tokyo</option>
+									<option value="Asia/Seoul">Asia / Seoul</option>
+									<option value="Asia/Singapore">Asia / Singapore</option>
+									<option value="Asia/Jakarta">Asia / Jakarta</option>
+									<option value="Asia/Bangkok">Asia / Bangkok</option>
+									<option value="Australia/Sydney">Australia / Sydney</option>
+									<option value="Australia/Melbourne">Australia / Melbourne</option>
+									<option value="Pacific/Auckland">Pacific / Auckland</option>
+								</optgroup>
+							</select>
+						</div>
+					</div>
+				</div>
+				<!-- Change Password -->
+				<div class="settings-panel" x-show="panel === 'password'" x-cloak>
+					<div class="settings-section">
+						<h3 class="settings-section-title">Change Password</h3>
+						if passwordSuccess {
+							<div class="auth-success">Password changed successfully.</div>
+						}
+						if passwordError != "" {
+							<div class="auth-error">{ passwordError }</div>
+						}
+						<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/settings/password")) }>
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-4">
+								<label for="current_password" class="settings-label">Current Password</label>
+								<input
+									type="password"
+									id="current_password"
+									name="current_password"
+									required
+									autocomplete="current-password"
+									class="auth-input"
+								/>
+							</div>
+							<div class="mb-4">
+								<label for="new_password" class="settings-label">New Password</label>
+								<input
+									type="password"
+									id="new_password"
+									name="new_password"
+									required
+									minlength="12"
+									autocomplete="new-password"
+									class="auth-input"
+									placeholder="Minimum 12 characters"
+								/>
+							</div>
+							<div class="mb-4">
+								<label for="confirm_password" class="settings-label">Confirm New Password</label>
+								<input
+									type="password"
+									id="confirm_password"
+									name="confirm_password"
+									required
+									minlength="12"
+									autocomplete="new-password"
+									class="auth-input"
+								/>
+							</div>
+							<button type="submit" class="btn-confirm">Change Password</button>
+						</form>
+					</div>
+				</div>
+				<!-- Delete Account -->
+				<div class="settings-panel" x-show="panel === 'danger'" x-cloak>
+					<div class="settings-section settings-danger">
+						<h3 class="settings-section-title" style="color: var(--error-text);">Delete Account</h3>
+						<p class="text-sm mb-4" style="color: var(--text-muted);">
+							Permanently delete your personal account and leave your teams. Shared team data is preserved. Transfer ownership or delete any teams you own first. This action cannot be undone.
+						</p>
+						if deleteError != "" {
+							<div class="auth-error">{ deleteError }</div>
+						}
+						<form method="POST" action={ templ.URL(TeamURL(ctx, "/dashboard/settings/delete-account")) }>
+							<input type="hidden" name="_csrf" value={ csrfToken }/>
+							<div class="mb-4">
+								<label for="confirm_email" class="settings-label">Type your email to confirm</label>
+								<input
+									type="email"
+									id="confirm_email"
+									name="confirm_email"
+									required
+									autocomplete="off"
+									class="auth-input"
+									placeholder={ userEmail }
+								/>
+							</div>
+							<div class="mb-4">
+								<label for="delete_password" class="settings-label">Password</label>
+								<input
+									type="password"
+									id="delete_password"
+									name="password"
+									required
+									autocomplete="current-password"
+									class="auth-input"
+								/>
+							</div>
+							<button type="submit" class="btn-danger">Delete Account</button>
+						</form>
+					</div>
+				</div>
+			</div>
+		</div>
+	}
+}

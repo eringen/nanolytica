@@ -1,0 +1,294 @@
+package templates
+
+templ PublicContentPage(page PublicPage) {
+	<!DOCTYPE html>
+	<html lang="en" class="scroll-smooth">
+		<head>
+			<meta charset="UTF-8"/>
+			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+			<title>{ page.Title + " — Nanolytica" }</title>
+			<meta name="description" content={ page.Description }/>
+			<link rel="canonical" href={ page.Path }/>
+			<meta property="og:type" content="article"/>
+			<meta property="og:title" content={ page.Title }/>
+			<meta property="og:description" content={ page.Description }/>
+			<meta property="og:url" content={ page.Path }/>
+			<meta name="twitter:card" content="summary"/>
+			<meta name="twitter:title" content={ page.Title }/>
+			<meta name="twitter:description" content={ page.Description }/>
+			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="preload" href="/static/fonts/spacegrotesk.woff2" as="font" type="font/woff2" crossorigin/>
+			<link rel="stylesheet" href="/static/css/styles.css"/>
+		</head>
+		<body class="public-page text-zinc-200 font-sans overflow-x-clip" style="background:#0a0a0f;">
+			<canvas id="c" class="fixed inset-0" style="z-index:0"></canvas>
+			<script src="/static/js/hero.js"></script>
+			@PublicNavigation(false)
+			<main id="page-content" tabindex="-1" class="relative public-article" style="z-index:1;">
+				<article class="docs-content min-h-screen pt-28 pb-24">
+					<div class="max-w-screen-lg mx-auto px-6">
+						<header class="mb-16">
+							<p class="text-yellow-400 font-medium tracking-widest text-sm">{ page.Label }</p>
+							<h1 class="heading-font text-white mt-6">{ page.Title }</h1>
+							<p class="mt-6 text-xl text-zinc-400 max-w-2xl">{ page.Description }</p>
+						</header>
+						<div class="public-article-content">@page.Content</div>
+						@PublicProductCTA()
+					</div>
+				</article>
+			</main>
+			@PublicContentFooter()
+			<script src="/static/js/mobile-menu.js"></script>
+			<script src="/static/js/smooth-scroll.js"></script>
+		</body>
+	</html>
+}
+
+templ PublicProductCTA() {
+	<div class="mt-16 bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+		<h2 class="heading-font text-2xl text-white">See the product before you sign up.</h2>
+		<p class="mt-3 text-zinc-400">Explore a real public dashboard, then bring your own product data.</p>
+		<div class="public-hero-actions mt-6 flex flex-wrap gap-4">
+			<a href="/register" class="px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-3xl transition-colors">Get started free &rarr;</a>
+			<a href={ LiveDemoURL } class="px-6 py-3 border border-zinc-600 hover:border-white rounded-3xl transition-colors">View live demo</a>
+		</div>
+	</div>
+}
+
+templ PublicContentFooter() {
+	<footer class="relative bg-zinc-950 border-t border-zinc-800 py-12" style="z-index:1;">
+		<div class="max-w-screen-lg mx-auto px-6">
+			<p class="text-sm text-zinc-400">Nanolytica · Privacy-first product analytics without surveillance.</p>
+			<nav aria-label="Resources" class="mt-6 flex flex-wrap gap-6 text-sm text-zinc-400">
+				<a href="/documents">Documentation</a>
+				<a href="/privacy-architecture">Privacy architecture</a>
+				<a href="/local-ai-analytics">Local AI article &amp; demo</a>
+				<a href="/vs/plausible">vs Plausible</a>
+				<a href="/vs/umami">vs Umami</a>
+				<a href="/#why-free">Why free?</a>
+			</nav>
+		</div>
+	</footer>
+}
+
+templ sourceLink(url string, label string) {
+	<a href={ templ.URL(url) } class="text-yellow-400 hover:text-yellow-300 underline underline-offset-4">{ label }</a>
+}
+
+templ ComparisonContent(other string) {
+	<p>Both products can help you understand traffic without tracking cookies. The useful comparison is how they measure activity, what product questions they answer, and where analysis happens.</p>
+	<p class="text-sm text-zinc-400">Reviewed 27 September 2026. Features and plans change; official sources are linked beside the claims below. This is the open-source SQLite edition of Nanolytica.</p>
+	<div class="docs-table bg-zinc-900 border border-zinc-800 rounded-2xl">
+		<table class="w-full text-sm">
+			<caption class="text-left p-6 font-semibold text-white">Nanolytica and { other }, by decision</caption>
+			<thead><tr><th scope="col">Consideration</th><th scope="col">Nanolytica</th><th scope="col">{ other }</th></tr></thead>
+			<tbody>
+				<tr><th scope="row">Hosted access</th><td>Self-hosted on your infrastructure, with no application subscription.</td><td>
+					if other == "Plausible" {
+						Paid hosted plans and a trial. @sourceLink("https://plausible.io/#pricing", "Current plans")
+					} else {
+						Managed cloud service with usage-based plans and free signup. @sourceLink("https://docs.umami.is/docs/cloud", "Cloud overview")
+					}
+				</td></tr>
+				<tr><th scope="row">Product questions</th><td>Events, goals, revenue, funnels, journeys, retention cohorts and measured engagement.</td><td>
+					if other == "Plausible" {
+						Goals and custom events; Business includes funnels, journeys and revenue attribution. @sourceLink("https://plausible.io/", "Features and plan scope")
+					} else {
+						Funnels, journeys, retention, goals, revenue and attribution are documented insights. @sourceLink("https://docs.umami.is/docs/insights", "Insights")
+					}
+				</td></tr>
+				<tr><th scope="row">AI and reports</th><td>Reports, chat and PDF export with an optional model running inside your browser. Data is not sent to an external AI service.</td><td>
+					if other == "Plausible" {
+						Email and Slack reports are listed in Starter. Consult the current feature list for other reporting tools. @sourceLink("https://plausible.io/", "Reporting features")
+					} else {
+						A remote MCP server connects Cloud analytics to tools such as Claude and ChatGPT, using your API key and permissions. @sourceLink("https://docs.umami.is/docs/cloud/mcp", "MCP documentation")
+					}
+				</td></tr>
+				<tr><th scope="row">Privacy model</th><td>No visitor tracking cookies. Per-site salted IP/user-agent hashes can link activity across days. These are pseudonymous estimates, not verified people. <a href="/privacy-architecture">Architecture details</a></td><td>
+					if other == "Plausible" {
+						Documents a site-specific daily identifier, with its salt rotated and deleted every 24 hours. @sourceLink("https://plausible.io/data-policy", "Data policy")
+					} else {
+						Documents cookie-free collection and no cross-site tracking. Review the settings for the features you enable. @sourceLink("https://docs.umami.is/docs/faq", "Privacy FAQ")
+					}
+				</td></tr>
+				<tr><th scope="row">Hosting and source</th><td>Open-source application with SQLite storage and downloadable binaries.</td><td>
+					if other == "Plausible" {
+						Documents open-source code and EU hosting for its managed service. @sourceLink("https://plausible.io/data-policy", "Hosting and source")
+					} else {
+						Open-source self-hosting with PostgreSQL, or a managed Cloud account. @sourceLink("https://docs.umami.is/docs/faq", "Self-hosting FAQ")
+					}
+				</td></tr>
+			</tbody>
+		</table>
+	</div>
+	<h2>When Nanolytica fits</h2>
+	<p>Consider Nanolytica when you want a self-hosted product dashboard, native SDKs, and a local model that can explain selected aggregate data. Try the live dashboard and check whether its metrics answer your questions before moving an integration.</p>
+	<h2>When { other } may fit better</h2>
+	if other == "Plausible" {
+		<p>Plausible may be the better fit when daily unlinkability, documented EU hosting or its paid reporting and team features are central requirements. Its approach to visitor identifiers differs materially from Nanolytica's current implementation.</p>
+	} else {
+		<p>Umami may be the better fit when you want its open-source PostgreSQL deployment or integrations with your existing MCP tools. For AI use, review where your chosen client processes the analytics it retrieves.</p>
+	}
+	<p><a href="/local-ai-analytics">Explore Nanolytica's local AI workflow</a> or <a href="/privacy-architecture">read the privacy architecture</a>. This is a feature comparison, not a claim of equivalent privacy guarantees.</p>
+}
+
+templ LocalAIContent() {
+	<p>A traffic chart can show a peak. A useful report explains what the numbers support, what remains uncertain, and what you can check next. Nanolytica's Reports tab does that with a language model running on your device.</p>
+	<div class="bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
+		<h2 class="heading-font">Try it with real public analytics</h2>
+		<p>On iPhone and iPad, start with the suggested smallest model. All three choices remain available. Memory pressure can reload the page during loading or generation, including in CPU mode; a desktop browser may have more capacity.</p>
+		<p>No account is needed for this demo. It opens the Reports tab on a public dashboard for the last 30 days. Choose a model, press Load model, then generate a report or ask a question.</p>
+		<a href={ AIReportsDemoURL } class="inline-block mt-4 px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-3xl">Try the local AI demo &rarr;</a>
+		<p class="text-sm text-zinc-400 mt-4">Model downloads start only after you press Load model. GPU downloads are approximately 400 MB, 1 GB or 2.3 GB; the small CPU fallback is about 640 MB. Browser support, storage and memory affect availability.</p>
+	</div>
+	<h2>One question, a bounded snapshot</h2>
+	<ol>
+		<li>Select a site, date range, timezone and filters in the dashboard.</li>
+		<li>The browser fetches aggregate metrics from Nanolytica, including available page, source, goal and traffic-timing breakdowns.</li>
+		<li>A local worker receives a compact evidence snapshot and privacy-focused instructions. WebGPU runs the model on a supported GPU; the smallest model also has a CPU option.</li>
+		<li>The report or answer streams into the page. Report PDFs are created locally; chat is separate and stays on the current page.</li>
+	</ol>
+	<h2>Questions worth asking</h2>
+	<div class="grid md:grid-cols-2 gap-6">
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>When does activity concentrate?</h3><p>Ask: “Which hours and weekdays had the most pageviews? Explain any coverage limits.” Look for counts and the selected timezone, not assumptions about people's routines.</p></div>
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>What should we improve next?</h3><p>Ask: “Which pages deserve a closer look, and what aggregate evidence supports that?” An answer should separate recorded observations from possible explanations.</p></div>
+	</div>
+	<h2>A small example</h2>
+	<p>This is an illustrative calculation, not live demo data or a model-generated claim: if a period records 500 pageviews and /pricing accounts for 100, its pageview share is 20%. If source and conversion counts come from separate lists, that does not tell us which source converted on /pricing.</p>
+	<p>The same boundary applies to busy dates. A spike can suggest checking a release or campaign calendar; the data cannot establish that a holiday or launch caused it without supporting evidence.</p>
+	<h2>What stays local—and what does not</h2>
+	<p>Your analytics are collected and stored by Nanolytica. “Local AI” refers to inference: the selected aggregate snapshot, question and answer are processed in your browser, rather than sent to an external AI service. Model assets download from third-party hosts, which receive ordinary download-request metadata. Browser caches can retain those assets.</p>
+	<p>Changing the site, period, timezone, filters or model clears chat context. A small amount of recent conversation supports follow-up questions; it is not a persistent account chat history.</p>
+	<p>If loading or generation fails, Reports offers a copyable diagnostic with the model, task stage, browser capabilities and error category. It contains no analytics or chat text and is not sent automatically. A hard browser shutdown can only be detected later as an interrupted task, not as a confirmed crash.</p>
+	<h2>Check the answer against the dashboard</h2>
+	<p>Small models can misread numbers or make unsupported statements. Tables can be truncated to fit the model context. Missing data is not zero, anonymous visitor estimates are not verified people, and measured page engagement is not session duration. Treat recommendations as proposals to validate with aggregate evidence.</p>
+	<p>Read <a href="/documents#ai-reports">model setup and troubleshooting</a> and the <a href="/privacy-architecture#local-ai">AI data boundary</a>.</p>
+}
+
+templ PrivacyArchitectureContent() {
+	<p>Privacy-first product analytics should be inspectable in plain language. This page describes the self-hosted application's data flow, including limits that a “cookie-free” label alone does not explain.</p>
+	<p class="text-sm text-zinc-400">Application behavior reviewed 27 September 2026. This is an architecture description, not a blanket legal compliance guarantee or a guarantee about your hosting configuration.</p>
+	<ol class="privacy-flow" aria-label="Analytics data flow">
+		<li><strong>Browser or SDK</strong><span>Activity and configured event fields</span></li>
+		<li><strong>Collector</strong><span>Validate, derive location and pseudonymous identifiers</span></li>
+		<li><strong>Analytics storage</strong><span>Event records, retained for up to the configured TTL</span></li>
+		<li><strong>Dashboard / local AI</strong><span>Aggregated metrics and optional browser inference</span></li>
+	</ol>
+	<h2>1. Collection without tracking cookies</h2>
+	<p>The browser visitor tracker does not set cookies or use localStorage or sessionStorage. It records page paths, referrer origin, supported campaign tags, screen size, and available engagement and performance measurements. Custom events and optional automatic events add the fields configured by the site owner.</p>
+	<p>Page-instance IDs and sample sequences associate engagement and Web Vitals updates with a pageview. They are not persistent account identifiers. The browser tracker skips collection when Do Not Track is enabled; the collector also drops requests carrying DNT: 1. Native applications must apply their own consent and opt-out choices.</p>
+	<h2>2. IP addresses and identifiers</h2>
+	<p>The server receives the network IP address and user agent. It can derive country and city using its local GeoIP database before analytics storage. Trusted-proxy settings determine whether it sees the visitor address or the reverse proxy's address.</p>
+	<p>The collector stores a truncated SHA-256 hash of the IP plus a per-site salt, and a separate visitor hash of the salt, IP and user agent. The site salt does not rotate daily. The same inputs can therefore link activity across days. Daily session IDs add the UTC date to the visitor hash; they are not a conventional inactivity-based session boundary.</p>
+	<p>These are pseudonymous identifiers, not proof of anonymity or verified individuals. Shared networks can merge observations, while changes to an address or browser can split them. Separate site salts limit automatic cross-site linkage, but hashing is not a substitute for access control or careful retention.</p>
+	<h2>3. What is stored</h2>
+	<p>ClickHouse holds event-level analytics records as well as the fields needed to calculate aggregates: pseudonymous identifiers, timestamps, page paths, sources, technology categories, location when available, and configured event properties and values. The dashboard is not backed only by pre-aggregated counters.</p>
+	<p>Raw IP addresses are not written to the analytics tables by the collector. Normal visitor user agents are parsed into categories; bot records retain the user-agent string. Reverse-proxy logs and optional collector debug logs can contain raw IP addresses and have separate operational lifecycles.</p>
+	<p>SQLite holds account and application data, including email addresses, password hashes, site configuration, salts, goals and saved settings. It is separate from analytics event storage.</p>
+	<h2>4. Access and sharing</h2>
+	<p>Authenticated dashboard requests verify site ownership. A site can be explicitly shared as a public read-only dashboard. Anyone with that URL can inspect the analytics made available through its public views and exports, including pseudonymous session detail. Share only sites whose data is appropriate for that audience.</p>
+	<h2>5. Retention and deletion</h2>
+	<p>The supplied analytics schema sets a 365-day TTL for visits, events and bot records. ClickHouse removes expired rows during background processing, so expiration is not an immediate deletion deadline. Account data, logs and backups have separate lifecycles determined by the deployment.</p>
+	<p>Deleting a site or account removes its application configuration and dashboard access. Existing analytics rows are not immediately purged by that action; they remain until retention expiry. This page does not promise immediate erasure from database backups or infrastructure logs.</p>
+	<h2 id="local-ai">6. The local AI boundary</h2>
+	<p>Reports and chat fetch a selected aggregate snapshot from Nanolytica. Inference runs in a browser worker using WebGPU or a CPU fallback. The application does not send that snapshot or your questions to an external AI service.</p>
+	<p>Model and runtime assets come from external hosts, including Hugging Face and the WebLLM model distribution. Those hosts can observe download-request metadata. Model files can be cached by the browser; model preferences and dashboard preferences use browser storage. Chat lives in page memory and resets when its analytics scope changes.</p>
+	<p>AI task markers and technical diagnostics use tab-local session storage for recovery after interruption. Copyable diagnostics contain model and runtime settings, browser capability readings and an error category; analytics, prompts, answers, account details and raw error text are excluded. Diagnostics are not uploaded automatically.</p>
+	<h2>7. Visitor tracking and account storage differ</h2>
+	<p>The signed-in dashboard uses session and security cookies. Registration and account recovery use account information and may send transactional email. Cookie-free visitor tracking does not mean the hosted application has no cookies or account data.</p>
+	<h2>8. Keep sensitive data out</h2>
+	<p>The browser tracker uses paths rather than full page query strings. Automatic outbound and download URLs remove query strings, fragments and credentials. Explicitly supplied paths, campaign tags and custom properties can still contain personal information or secrets: avoid names, emails, account IDs and sensitive values in them.</p>
+	<p>There is no session replay recorder or advertising identifier added by the tracker. Product analysis should focus on aggregate activity, not identifying people. Small segments, retention cohorts and session timelines need careful interpretation.</p>
+	<p>For configuration and measurement details, see <a href="/documents#privacy">privacy documentation</a>. Infrastructure location, log retention, backup schedules and access practices must be confirmed for the specific deployment; they cannot be inferred from the collector code.</p>
+}
+
+templ AlternativeContent(product string, comparisonPath string) {
+	<p>“Alternative” should describe a decision, not a keyword. { product } is a strong option for privacy-conscious teams; Nanolytica is a better fit when you want one focused product analytics surface with native SDKs, aggregate journeys and browser-local reports.</p>
+	<p class="text-sm text-zinc-400">Use the <a href={ templ.URL(comparisonPath) }>side-by-side comparison</a> to see the feature table. This guide explains the situations where the choice tends to matter.</p>
+	<h2>Choose by the question you need to answer</h2>
+	<div class="grid md:grid-cols-2 gap-6">
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Traffic and content</h3><p>Choose the simplest dashboard that gives you pageviews, sources, geography and device aggregates with the retention and hosting model you can explain to visitors.</p></div>
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Product behavior</h3><p>If the question is activation, path drop-off, returning activity or goal completion, confirm that the plan includes the dimensions and time windows you need.</p></div>
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Integration surface</h3><p>Nanolytica accepts browser, mobile, TV, IoT and server-side events through SDKs and one collect API. A smaller integration surface can still be the right choice for a content site.</p></div>
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Analysis boundary</h3><p>Nanolytica's reports and chat process a selected aggregate snapshot in the browser. Compare that with any hosted assistant or external connector you plan to use.</p></div>
+	</div>
+	<h2>A practical migration checklist</h2>
+	<ol>
+		<li>Write down the three decisions your team makes from analytics each week.</li>
+		<li>Map those decisions to existing events, goals, pages and sources. Do not add a personal identifier just to make the report easier.</li>
+		<li>Run both dashboards for one bounded period and compare counts, attribution rules, timezone and retention.</li>
+		<li>Keep the tool whose output is easiest to verify and whose data lifecycle you can document to your users.</li>
+	</ol>
+	<h2>Where Nanolytica is different</h2>
+	<p>Nanolytica combines cookie-free collection, product-focused dimensions, native SDKs and a local AI workflow. It also has tradeoffs: per-site salted hashes can link activity across days, the hosted service has collection limits, and a local model still needs browser storage and device memory. Read the <a href="/privacy-architecture">privacy architecture</a> before choosing it.</p>
+	<p>See the <a href="/local-ai-analytics">local AI article</a>, then open the <a href={ templ.URL(LiveDemoURL) }>live dashboard</a> with a real public data set.</p>
+}
+
+templ PostHogAlternativeContent() {
+	<p>PostHog is a broad product platform. Nanolytica is deliberately narrower: product analytics, goals, journeys, retention and performance signals without session replay or an advertising-style profile layer.</p>
+	<h2>When a narrower tool is useful</h2>
+	<p>Choose a focused analytics surface when the team already has product feedback, support and experimentation tools, and needs a trustworthy answer to “what changed?” without operating another large platform.</p>
+	<table class="w-full text-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden"><caption class="text-left p-6 font-semibold text-white">PostHog and Nanolytica by operating choice</caption><thead><tr><th>Question</th><th>Nanolytica</th><th>PostHog</th></tr></thead><tbody>
+		<tr><th>Scope</th><td>Analytics, goals, funnels, journeys, retention and Web Vitals.</td><td>Product analytics alongside a broader product-development platform.</td></tr>
+		<tr><th>Behavior capture</th><td>Aggregate events and bounded session exploration; no session replay recorder.</td><td>Review the specific capture and replay features your project enables.</td></tr>
+		<tr><th>AI boundary</th><td>Optional browser-local reports and chat on a selected snapshot.</td><td>Check the current product and connector documentation for processing paths.</td></tr>
+		<tr><th>Hosting</th><td>SQLite on infrastructure that you operate.</td><td>Cloud and self-hosted options with their own operational choices.</td></tr>
+	</tbody></table>
+	<h2>Migration without profile expansion</h2>
+	<p>Start with page views, a small event vocabulary, goals and one activation funnel. Preserve the event names that answer decisions, drop fields that identify people, and compare aggregate counts for a fixed timezone and period.</p>
+	<p>Read <a href="/privacy-friendly-analytics">the privacy-friendly measurement guide</a> and <a href="/analytics-for-saas">the SaaS metrics guide</a> before adding instrumentation.</p>
+}
+
+templ PrivacyFriendlyAnalyticsContent() {
+	<p>Privacy-friendly analytics is a measurement discipline. It keeps the questions useful, the dimensions coarse enough to avoid singling people out, and the retention and sharing rules visible to the team that operates the site.</p>
+	<h2>A useful minimum</h2>
+	<div class="grid md:grid-cols-2 gap-6">
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Measure</h3><p>Pageviews, sources, coarse device and location categories, goals, revenue totals, Web Vitals and aggregate engagement.</p></div>
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Explain</h3><p>State whether a number is a view, event, session estimate or approximate visitor count. Show the period, timezone and coverage.</p></div>
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Limit</h3><p>Skip names, emails, account IDs, full URLs with query strings, session replay and identifiers that follow people between sites.</p></div>
+		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>Review</h3><p>Set a retention window, protect dashboards, document public sharing and test opt-out behavior before launch.</p></div>
+	</div>
+	<h2>Questions aggregate analytics can answer</h2>
+	<ul><li>Which pages and sources account for most recorded activity?</li><li>When do views concentrate in the selected timezone?</li><li>Where does an aggregate funnel lose activity?</li><li>Did a release or campaign coincide with a change in volume or engagement?</li></ul>
+	<h2>Questions it should not pretend to answer</h2>
+	<p>It cannot identify a visitor, prove that two sessions belong to one person, explain why a person acted, or reveal sensitive traits that were not legitimately collected as aggregate data. Small segments should be hidden, grouped or described cautiously.</p>
+	<p>See <a href="/privacy-architecture">the architecture page</a>; it describes Nanolytica's current tradeoffs. Read <a href="/cookieless-analytics">the cookieless guide</a> to understand collection details.</p>
+}
+
+templ SelfHostedAnalyticsContent() {
+	<p>Self-hosting gives a team control over deployment, storage and network boundaries. It also makes the team responsible for backups, upgrades, GeoIP data, proxy configuration, secrets, rate limits and deletion workflows.</p>
+	<table class="w-full text-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden"><caption class="text-left p-6 font-semibold text-white">Hosting choice by responsibility</caption><thead><tr><th>Area</th><th>Self-hosted</th><th>Nanolytica</th></tr></thead><tbody>
+		<tr><th>Infrastructure</th><td>You operate the application, ClickHouse, SQLite backups and reverse proxy.</td><td>The hosted service runs the shared infrastructure; deployment-specific guarantees still need confirmation.</td></tr>
+		<tr><th>Privacy boundary</th><td>You choose network, logs, retention and access controls.</td><td>You rely on the Cloud architecture and should review its collector, retention and sharing behavior.</td></tr>
+		<tr><th>Maintenance</th><td>Plan upgrades, migrations, health checks and GeoIP refreshes.</td><td>Start with a managed dashboard and move only when operational control is worth the work.</td></tr>
+	</tbody></table>
+	<h2>Before you deploy</h2>
+	<ol><li>Set the trusted proxy CIDR and verify the application logs report the expected client address behavior.</li><li>Mount the GeoIP database deliberately and test country coverage with aggregate requests.</li><li>Set ClickHouse TTLs, backup schedules and log retention that match your policy.</li><li>Restrict public dashboards and document how site deletion affects event rows and backups.</li></ol>
+	<p>Use the <a href="/privacy-architecture">privacy architecture</a> as a checklist, or try the <a href={ templ.URL(LiveDemoURL) }>hosted live demo</a> before taking on the operational surface.</p>
+}
+
+templ CookielessAnalyticsContent() {
+	<p>“Cookieless” means the tracker does not use a browser cookie for visitor recognition. It does not mean that no data is collected, that every visit is anonymous, or that a server cannot derive a pseudonymous identifier.</p>
+	<h2>What cookieless collection can support</h2>
+	<p>It can support pageviews, referrers, campaign tags, coarse technology and geography, goals, events, performance metrics and aggregate timing. A short-lived or pseudonymous session estimate can help explain a funnel when its limitations are shown.</p>
+	<h2>What the label cannot prove</h2>
+	<p>It cannot prove that observations are unlinkable. Nanolytica's current per-site salt can link the same input across days, while shared networks and changing addresses can merge or split estimates. Read the identifiers section of the <a href="/privacy-architecture">architecture page</a>.</p>
+	<h2>A responsible setup</h2>
+	<ul><li>Honor Do Not Track and provide a clear opt-out where your deployment needs one.</li><li>Keep query strings, credentials and personal values out of paths, campaign fields and custom properties.</li><li>Use a retention window and aggregate views that reduce the risk of tiny cohorts.</li><li>Explain public sharing and account cookies separately from visitor measurement.</li></ul>
+	<p>For a SaaS-specific metric plan, see <a href="/analytics-for-saas">analytics for SaaS</a>. For a direct product comparison, see <a href="/vs/plausible">Nanolytica vs Plausible</a>.</p>
+}
+
+templ SaaSAnalyticsContent() {
+	<p>SaaS teams rarely need more events. They need a small chain of evidence from acquisition to activation, continued use and conversion. Define that chain with aggregate signals before adding instrumentation.</p>
+	<table class="w-full text-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden"><caption class="text-left p-6 font-semibold text-white">A privacy-aware SaaS metric map</caption><thead><tr><th>Stage</th><th>Useful aggregate signals</th><th>Decision</th></tr></thead><tbody>
+		<tr><th>Acquisition</th><td>Source, landing page, campaign, country and device share.</td><td>Which channels and pages deserve better content or distribution?</td></tr>
+		<tr><th>Activation</th><td>Goal completion, event sequence, funnel step completion and time to first meaningful event.</td><td>Where does onboarding need clearer guidance?</td></tr>
+		<tr><th>Engagement</th><td>Returning activity estimates, feature events, measured engagement and active days.</td><td>Which workflows are used enough to protect and improve?</td></tr>
+		<tr><th>Retention</th><td>Coarse weekly or monthly cohorts, with minimum-size safeguards.</td><td>Does continued value appear after the first use?</td></tr>
+	</tbody></table>
+	<h2>Keep the denominator honest</h2>
+	<p>Call a value a conversion rate only when the numerator and denominator come from the same supported population and period. Do not combine a source list and a goal list to claim source-level conversion unless the data explicitly links them.</p>
+	<h2>Questions for the weekly review</h2>
+	<ul><li>What changed versus the previous period?</li><li>Which funnel step lost the most aggregate activity?</li><li>Which page, source or campaign deserves a product or content experiment?</li><li>What is missing because of sampling, opt-out or low coverage?</li></ul>
+	<p>Use <a href="/local-ai-analytics">local AI reports</a> to draft hypotheses, then validate them against the dashboard and deployment calendar. The model should explain uncertainty rather than invent individual stories.</p>
+}
