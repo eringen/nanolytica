@@ -1,0 +1,14 @@
+{
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "module": "ES2020",
+    "noEmit": true,
+    "allowImportingTsExtensions": true
+  },
+  "files": [],
+  "include": [
+    "reports.ts",
+    "report-worker.ts"
+  ],
+  "exclude": []
+}

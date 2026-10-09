@@ -8,10 +8,13 @@
     "build:ts": "tsc -p fe_src/tsconfig.json --noEmit && npm run minify:js",
     "build:ts:check": "tsc -p fe_src/tsconfig.json --noEmit",
     "minify:js": "node scripts/minify-js.js",
-    "build": "npm run copy:talkdom && npm run build:css && npm run build:ts",
+    "build:reports": "tsc -p fe_src/tsconfig.reports.json --noEmit && node scripts/build-reports.js",
+    "copy:alpine": "sed 's/;queueMicrotask(()=>{[A-Za-z]*\\.start()})//g' node_modules/alpinejs/dist/cdn.min.js > static/js/alpine.min.js",
+    "build": "npm run copy:talkdom && npm run copy:alpine && npm run build:css && npm run build:ts && npm run build:reports",
     "clean": "rm -rf static/css/styles.css static/js/analytics.min.js static/js/dashboard.min.js static/js/reports.bundle.js static/js/report-worker.bundle.js static/wasm",
-    "typecheck": "npm run build:ts:check",
+    "typecheck": "npm run build:ts:check && tsc -p fe_src/tsconfig.reports.json --noEmit",
     "test:browser": "playwright test",
+    "test:reports": "node --test tests/unit/reports.test.mjs",
     "copy:talkdom": "node scripts/copy-talkdom.js"
   },
   "devDependencies": {
@@ -22,8 +25,15 @@
     "typescript": "^5.3.3"
   },
   "dependencies": {
-    "talkdom": "0.7.0",
+    "@alpinejs/morph": "3.17.6",
+    "@mlc-ai/web-llm": "^0.2.82",
+    "@wllama/wllama": "^2.4.0",
+    "alpinejs": "^3.15.8",
+    "dompurify": "^3.4.1",
     "echarts": "6.1.0",
+    "marked": "^18.0.2",
+    "pdf-lib": "^1.17.1",
+    "talkdom": "0.7.0",
     "web-vitals": "6.2.1"
   },
   "engines": {
