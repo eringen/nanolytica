@@ -50,7 +50,7 @@ templ PublicProductCTA() {
 		<p class="mt-3 text-zinc-400">Explore a real public dashboard, then bring your own product data.</p>
 		<div class="public-hero-actions mt-6 flex flex-wrap gap-4">
 			<a href="/register" class="px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-3xl transition-colors">Get started free &rarr;</a>
-			<a href={ LiveDemoURL } class="px-6 py-3 border border-zinc-600 hover:border-white rounded-3xl transition-colors">View live demo</a>
+			<a href={ DashboardURL } class="px-6 py-3 border border-zinc-600 hover:border-white rounded-3xl transition-colors">Open dashboard</a>
 		</div>
 	</div>
 }
@@ -62,7 +62,7 @@ templ PublicContentFooter() {
 			<nav aria-label="Resources" class="mt-6 flex flex-wrap gap-6 text-sm text-zinc-400">
 				<a href="/documents">Documentation</a>
 				<a href="/privacy-architecture">Privacy architecture</a>
-				<a href="/local-ai-analytics">Local AI article &amp; demo</a>
+				<a href="/local-ai-analytics">Local AI article &amp; reports</a>
 				<a href="/vs/plausible">vs Plausible</a>
 				<a href="/vs/umami">vs Umami</a>
 				<a href="/#why-free">Why free?</a>
@@ -138,7 +138,7 @@ templ LocalAIContent() {
 		<h2 class="heading-font">Try it with real public analytics</h2>
 		<p>On iPhone and iPad, start with the suggested smallest model. All three choices remain available. Memory pressure can reload the page during loading or generation, including in CPU mode; a desktop browser may have more capacity.</p>
 		<p>No account is needed for this demo. It opens the Reports tab on a public dashboard for the last 30 days. Choose a model, press Load model, then generate a report or ask a question.</p>
-		<a href={ AIReportsDemoURL } class="inline-block mt-4 px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-3xl">Try the local AI demo &rarr;</a>
+		<a href={ AIReportsURL } class="inline-block mt-4 px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-3xl">Try the local AI demo &rarr;</a>
 		<p class="text-sm text-zinc-400 mt-4">Model downloads start only after you press Load model. GPU downloads are approximately 400 MB, 1 GB or 2.3 GB; the small CPU fallback is about 640 MB. Browser support, storage and memory affect availability.</p>
 	</div>
 	<h2>One question, a bounded snapshot</h2>
@@ -154,7 +154,7 @@ templ LocalAIContent() {
 		<div class="bg-zinc-900 border border-zinc-800 rounded-2xl p-6"><h3>What should we improve next?</h3><p>Ask: “Which pages deserve a closer look, and what aggregate evidence supports that?” An answer should separate recorded observations from possible explanations.</p></div>
 	</div>
 	<h2>A small example</h2>
-	<p>This is an illustrative calculation, not live demo data or a model-generated claim: if a period records 500 pageviews and /pricing accounts for 100, its pageview share is 20%. If source and conversion counts come from separate lists, that does not tell us which source converted on /pricing.</p>
+	<p>This is an illustrative calculation, not dashboard data or a model-generated claim: if a period records 500 pageviews and /pricing accounts for 100, its pageview share is 20%. If source and conversion counts come from separate lists, that does not tell us which source converted on /pricing.</p>
 	<p>The same boundary applies to busy dates. A spike can suggest checking a release or campaign calendar; the data cannot establish that a holiday or launch caused it without supporting evidence.</p>
 	<h2>What stays local—and what does not</h2>
 	<p>Your analytics are collected and stored by Nanolytica. “Local AI” refers to inference: the selected aggregate snapshot, question and answer are processed in your browser, rather than sent to an external AI service. Model assets download from third-party hosts, which receive ordinary download-request metadata. Browser caches can retain those assets.</p>
@@ -221,7 +221,7 @@ templ AlternativeContent(product string, comparisonPath string) {
 	</ol>
 	<h2>Where Nanolytica is different</h2>
 	<p>Nanolytica combines cookie-free collection, product-focused dimensions, native SDKs and a local AI workflow. It also has tradeoffs: per-site salted hashes can link activity across days, the hosted service has collection limits, and a local model still needs browser storage and device memory. Read the <a href="/privacy-architecture">privacy architecture</a> before choosing it.</p>
-	<p>See the <a href="/local-ai-analytics">local AI article</a>, then open the <a href={ templ.URL(LiveDemoURL) }>live dashboard</a> with a real public data set.</p>
+	<p>See the <a href="/local-ai-analytics">local AI article</a>, then open the <a href={ templ.URL(DashboardURL) }>live dashboard</a> with a real public data set.</p>
 }
 
 templ PostHogAlternativeContent() {
@@ -264,7 +264,7 @@ templ SelfHostedAnalyticsContent() {
 	</tbody></table>
 	<h2>Before you deploy</h2>
 	<ol><li>Set the trusted proxy CIDR and verify the application logs report the expected client address behavior.</li><li>Mount the GeoIP database deliberately and test country coverage with aggregate requests.</li><li>Set ClickHouse TTLs, backup schedules and log retention that match your policy.</li><li>Restrict public dashboards and document how site deletion affects event rows and backups.</li></ol>
-	<p>Use the <a href="/privacy-architecture">privacy architecture</a> as a checklist, or try the <a href={ templ.URL(LiveDemoURL) }>hosted live demo</a> before taking on the operational surface.</p>
+	<p>Use the <a href="/privacy-architecture">privacy architecture</a> as a checklist, or try the <a href={ templ.URL(DashboardURL) }>hosted dashboard</a> before taking on the operational surface.</p>
 }
 
 templ CookielessAnalyticsContent() {

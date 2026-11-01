@@ -8,17 +8,17 @@ templ HomePage() {
 			<meta charset="UTF-8"/>
 			<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
 			<title>Nanolytica — Privacy-first product analytics without surveillance</title>
-			<meta name="description" content="Understand product activity with cookie-free collection, funnels, goals and local AI reports. Free hosted analytics. Explore the live demo and privacy architecture."/>
+			<meta name="description" content="Understand product activity with cookie-free collection, funnels, goals and local AI reports. Self-hosted SQLite analytics. Explore the dashboard and privacy architecture."/>
 			<!-- Open Graph -->
 			<meta property="og:type" content="website"/>
 			<meta property="og:url" content="/"/>
 			<meta property="og:title" content="Nanolytica — Privacy-first product analytics without surveillance"/>
-			<meta property="og:description" content="Cookie-free collection, product insights and browser-local AI. Free hosted analytics with a live demo and transparent privacy architecture."/>
+			<meta property="og:description" content="Cookie-free collection, product insights and browser-local AI. Self-hosted SQLite analytics with a dashboard and transparent privacy architecture."/>
 			<meta property="og:site_name" content="Nanolytica"/>
 			<!-- Twitter -->
 			<meta name="twitter:card" content="summary"/>
 			<meta name="twitter:title" content="Nanolytica — Privacy-first product analytics without surveillance"/>
-			<meta name="twitter:description" content="Cookie-free collection, product insights and browser-local AI. Free hosted analytics with a live demo and transparent privacy architecture."/>
+			<meta name="twitter:description" content="Cookie-free collection, product insights and browser-local AI. Self-hosted SQLite analytics with a dashboard and transparent privacy architecture."/>
 			<link rel="canonical" href="/"/>
 			<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%23EAB308'/%3E%3Ctext x='16' y='23' text-anchor='middle' font-family='system-ui,sans-serif' font-weight='700' font-size='22' fill='%230a0a0f'%3EN%3C/text%3E%3C/svg%3E"/>
 			<link rel="preload" href="/static/fonts/inter.woff2" as="font" type="font/woff2" crossorigin/>
@@ -65,13 +65,13 @@ templ HomePage() {
 									<span class="text-2xl">&rarr;</span>
 								</a>
 								<a
-									href={ LiveDemoURL }
+									href={ DashboardURL }
 									class="px-8 py-4 border border-zinc-600 hover:border-white transition-colors font-medium text-lg rounded-3xl flex items-center gap-x-3"
 								>
-									View live demo
+									Open dashboard
 								</a>
 							</div>
-							<p class="mt-4 text-sm text-zinc-400">No account needed for the demo. <a href="/privacy-architecture" class="text-yellow-400 hover:text-yellow-300">See how data is handled &rarr;</a></p>
+							<p class="mt-4 text-sm text-zinc-400">Use your installation’s credentials to sign in. <a href="/privacy-architecture" class="text-yellow-400 hover:text-yellow-300">See how data is handled &rarr;</a></p>
 							<div class="mt-16 flex items-center gap-x-8 text-sm">
 								<div class="flex -space-x-4">
 									<div class="w-8 h-8 bg-zinc-800 border-2 border-zinc-950 rounded-2xl flex items-center justify-center text-xs font-mono">Go</div>
@@ -274,7 +274,7 @@ templ HomePage() {
 							<div class="text-yellow-400 font-medium tracking-widest text-sm">AI REPORTS &amp; CHAT ON YOUR DEVICE</div>
 							<h2 class="public-section-title text-5xl font-semibold tracking-tighter mt-3" style="font-family: 'Space Grotesk', sans-serif;">Reports and answers.<br/>Generated in your browser.</h2>
 							<p class="mt-6 text-zinc-400 text-xl max-w-2xl mx-auto">Summarize your selected period or ask questions about your analytics. A language model runs in your browser, without sending your analytics or questions to an external AI service.</p>
-						<a href="/local-ai-analytics" class="inline-block mt-6 text-yellow-400 hover:text-yellow-300">Read the local AI article and try the demo &rarr;</a>
+						<a href="/local-ai-analytics" class="inline-block mt-6 text-yellow-400 hover:text-yellow-300">Read the local AI article and open your dashboard &rarr;</a>
                         </div>
 						<div class="grid md:grid-cols-2 gap-8">
 							<div class="card-hover bg-zinc-900 border border-zinc-800 rounded-3xl p-8">
@@ -497,7 +497,7 @@ templ HomePage() {
                             </div>
                         </div>
                         <div class="mt-10 mb-12">
-							<a href="/public/7247837a-b94a-4a63-bb84-d199f11d3d5b?site=7247837a-b94a-4a63-bb84-d199f11d3d5b" class="card-hover inline-flex items-center gap-x-4 bg-black border border-yellow-400/40 hover:border-yellow-400 px-8 py-5 rounded-3xl transition-all" style="text-decoration:none;color:inherit">
+							<a href="/dashboard/" class="card-hover inline-flex items-center gap-x-4 bg-black border border-yellow-400/40 hover:border-yellow-400 px-8 py-5 rounded-3xl transition-all" style="text-decoration:none;color:inherit">
 								<div class="w-10 h-10 bg-yellow-400/10 text-yellow-400 flex items-center justify-center rounded-2xl text-xl">&#x26a1;</div>
 								<div class="text-left">
 									<div class="text-lg font-semibold text-white">See it in action</div>

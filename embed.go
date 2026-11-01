@@ -10,7 +10,7 @@ import (
 	"github.com/labstack/echo/v4"
 )
 
-//go:embed static/css/* static/js/*
+//go:embed static
 var staticFS embed.FS
 
 func serveEmbeddedStatic(e *echo.Echo) {

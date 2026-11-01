@@ -2,8 +2,8 @@ package templates
 
 import "github.com/a-h/templ"
 
-const LiveDemoURL = "/public/7247837a-b94a-4a63-bb84-d199f11d3d5b"
-const AIReportsDemoURL = LiveDemoURL + "?tab=reports"
+const DashboardURL = "/dashboard/"
+const AIReportsURL = DashboardURL + "?tab=reports"
 
 type PublicPage struct {
 	Path, Title, Description, Label string
@@ -20,7 +20,7 @@ func PublicContentPages() []PublicPage {
 		{"/umami-alternative", "An Umami alternative with product depth.", "Compare Nanolytica and Umami when privacy-friendly traffic reporting needs events, funnels, retention and local AI.", "ALTERNATIVE GUIDE", AlternativeContent("Umami", "/vs/umami")},
 		{"/posthog-alternative", "A PostHog alternative for lean teams.", "A focused alternative for teams that want product analytics without session replay, invasive profiles or operational overhead.", "ALTERNATIVE GUIDE", PostHogAlternativeContent()},
 		{"/privacy-friendly-analytics", "Privacy-friendly analytics that still answer product questions.", "A guide to useful aggregate analytics without advertising identifiers, session replay or unnecessary personal data.", "PRIVACY GUIDE", PrivacyFriendlyAnalyticsContent()},
-		{"/self-hosted-analytics", "Self-hosted analytics, with a managed escape hatch.", "Understand the tradeoffs between owning analytics infrastructure and using Nanolytica Cloud for a privacy-first product workflow.", "HOSTING GUIDE", SelfHostedAnalyticsContent()},
+		{"/self-hosted-analytics", "Self-hosted analytics, with a managed escape hatch.", "Understand the tradeoffs between owning analytics infrastructure and using SQLite for a privacy-first product workflow.", "HOSTING GUIDE", SelfHostedAnalyticsContent()},
 		{"/cookieless-analytics", "Cookieless analytics without the hand-waving.", "Learn what cookie-free collection can measure, what it cannot prove, and how to configure a responsible analytics setup.", "MEASUREMENT GUIDE", CookielessAnalyticsContent()},
 		{"/analytics-for-saas", "Analytics for SaaS teams that need decisions, not surveillance.", "A practical SaaS analytics model for activation, engagement, conversion and retention using aggregate product signals.", "SAAS GUIDE", SaaSAnalyticsContent()},
 	}
