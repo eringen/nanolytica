@@ -1,0 +1,17 @@
+services:
+  nanolytica:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      NANOLYTICA_USERNAME: ${NANOLYTICA_USERNAME:-admin}
+      NANOLYTICA_PASSWORD: ${NANOLYTICA_PASSWORD:?Set NANOLYTICA_PASSWORD}
+      BASE_URL: ${BASE_URL:-http://localhost:8080}
+      COOKIE_SECURE: ${COOKIE_SECURE:-false}
+      NANOLYTICA_TRUSTED_PROXIES: ${NANOLYTICA_TRUSTED_PROXIES:-}
+      NANOLYTICA_RETENTION_DAYS: ${NANOLYTICA_RETENTION_DAYS:-365}
+    volumes:
+      - nanolytica-data:/app/data
+    restart: unless-stopped
+volumes:
+  nanolytica-data:

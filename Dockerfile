@@ -1,69 +1,34 @@
-# Build stage
-FROM golang:1.24-alpine AS go-builder
-
-WORKDIR /app
-
-# Install dependencies for templ
-RUN apk add --no-cache git
-
-COPY go.mod go.sum ./
-RUN go mod download
-
-# Install templ CLI
-RUN go install github.com/a-h/templ/cmd/templ@latest
-
-# Copy Go source files
-COPY . .
-
-# Generate templ files
-RUN templ generate
-
-# Build Go binary
-RUN go build -ldflags="-s -w" -o nanolytica .
-
-# Node build stage for assets
-FROM node:20-alpine AS node-builder
-
-WORKDIR /app
-
-# Copy package files
-COPY package*.json ./
-RUN npm install
-
-# Copy source files for Tailwind content scanning and TypeScript compilation
-COPY fe_src/ ./fe_src/
-COPY analytics/templates/ ./analytics/templates/
-COPY scripts/ ./scripts/
+FROM --platform=$BUILDPLATFORM node:24-alpine AS assets
+WORKDIR /src
+COPY package.json package-lock.json ./
+RUN npm ci
+COPY fe_src/ fe_src/
+COPY templates/ templates/
+COPY scripts/ scripts/
+COPY static/ static/
 COPY tailwind.config.js ./
-
-# Build assets
 RUN npm run build
 
-# Runtime stage
-FROM alpine:latest
+FROM --platform=$BUILDPLATFORM golang:1.26-alpine AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+COPY --from=assets /src/static/ static/
+RUN go run github.com/a-h/templ/cmd/templ@v0.3.977 generate
+ARG TARGETOS=linux
+ARG TARGETARCH=amd64
+ARG VERSION=dev
+ARG COMMIT=unknown
+RUN CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -tags=embed -ldflags="-s -w -X main.Version=$VERSION -X main.Commit=$COMMIT" -o /nanolytica .
 
-RUN apk --no-cache add ca-certificates
-
-# Create non-root user
-RUN addgroup -S nanolytica && adduser -S nanolytica -G nanolytica
-
+FROM alpine:3.23
+RUN apk add --no-cache ca-certificates && addgroup -g 10001 -S nanolytica && adduser -u 10001 -S -G nanolytica nanolytica
 WORKDIR /app
-
-# Copy Go binary
-COPY --from=go-builder /app/nanolytica .
-
-# Copy built assets
-COPY --from=node-builder /app/static/css/ ./static/css/
-COPY --from=node-builder /app/static/js/ ./static/js/
-
-# Create data directory and set ownership
-RUN mkdir -p data && chown -R nanolytica:nanolytica /app
-
-# Switch to non-root user
+COPY --from=build /nanolytica /app/nanolytica
+RUN mkdir /app/data && chown nanolytica:nanolytica /app/data
 USER nanolytica
-
-# Expose port
 EXPOSE 8080
-
-# Run
-CMD ["./nanolytica"]
+VOLUME ["/app/data"]
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s CMD ["/app/nanolytica", "-health"]
+ENTRYPOINT ["/app/nanolytica"]
