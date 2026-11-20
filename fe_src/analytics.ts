@@ -2,7 +2,7 @@ import limits from './tracking-contract.json';
 import { onFCP, onINP, onLCP, onTTFB, type Metric } from 'web-vitals';
 
 /**
- * Nanolytica Cloud Analytics Tracker
+ * Nanolytica Analytics Tracker
  * Privacy-first analytics — uses data-site-id (UUID) and /api/collect
  */
 

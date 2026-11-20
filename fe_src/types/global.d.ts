@@ -1,5 +1,5 @@
 /**
- * Global type declarations for Nanolytica Cloud
+ * Global type declarations for Nanolytica
  */
 
 interface TalkDOMGlobal {

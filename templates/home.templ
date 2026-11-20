@@ -57,11 +57,11 @@ templ HomePage() {
 							<div class="public-hero-actions mt-10 flex flex-wrap gap-4">
 								<a
 									href="/login"
-									sender="page-content get: /fragments/register apply: inner"
-									push-url="/register"
+									sender="page-content get: /fragments/login apply: inner"
+									push-url="/login"
 									class="px-8 py-4 bg-yellow-400 hover:bg-yellow-300 transition-colors text-zinc-950 font-semibold text-lg rounded-3xl flex items-center gap-x-3"
 								>
-									Get started free
+									Open dashboard
 									<span class="text-2xl">&rarr;</span>
 								</a>
 								<a
@@ -524,7 +524,7 @@ templ HomePage() {
 									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Custom events, goals &amp; revenue tracking</li>
 									<li class="flex items-center gap-x-3"><span class="text-emerald-400">&#x2713;</span> Bot detection (55+ patterns)</li>
 								</ul>
-								<a href="/login" sender="page-content get: /fragments/register apply: inner" push-url="/register" class="mt-8 inline-block px-8 py-3 bg-yellow-400 hover:bg-yellow-300 transition-colors text-zinc-950 font-semibold rounded-3xl text-sm">
+								<a href="/login" sender="page-content get: /fragments/login apply: inner" push-url="/login" class="mt-8 inline-block px-8 py-3 bg-yellow-400 hover:bg-yellow-300 transition-colors text-zinc-950 font-semibold rounded-3xl text-sm">
 									Open dashboard &rarr;
 								</a>
 							</div>
@@ -547,7 +547,6 @@ templ HomePage() {
 					<div class="flex gap-x-8">
 						<a href="/documents" sender="page-content get: /fragments/documents apply: inner" push-url="/documents" class="hover:text-zinc-200">Docs</a>
 						<a href="/login" sender="page-content get: /fragments/login apply: inner" push-url="/login" class="hover:text-zinc-200">Sign in</a>
-						<a href="/login" sender="page-content get: /fragments/register apply: inner" push-url="/register" class="hover:text-zinc-200">Register</a>
 					</div>
 					<div>Made for privacy</div>
 				</div>

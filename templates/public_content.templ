@@ -49,7 +49,7 @@ templ PublicProductCTA() {
 		<h2 class="heading-font text-2xl text-white">See the product before you sign up.</h2>
 		<p class="mt-3 text-zinc-400">Explore a real public dashboard, then bring your own product data.</p>
 		<div class="public-hero-actions mt-6 flex flex-wrap gap-4">
-			<a href="/register" class="px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-3xl transition-colors">Get started free &rarr;</a>
+			<a href="/login" class="px-6 py-3 bg-yellow-400 hover:bg-yellow-300 text-zinc-950 font-semibold rounded-3xl transition-colors">Open dashboard &rarr;</a>
 			<a href={ DashboardURL } class="px-6 py-3 border border-zinc-600 hover:border-white rounded-3xl transition-colors">Open dashboard</a>
 		</div>
 	</div>
@@ -171,7 +171,7 @@ templ PrivacyArchitectureContent() {
 	<ol class="privacy-flow" aria-label="Analytics data flow">
 		<li><strong>Browser or SDK</strong><span>Activity and configured event fields</span></li>
 		<li><strong>Collector</strong><span>Validate, derive location and pseudonymous identifiers</span></li>
-		<li><strong>Analytics storage</strong><span>Event records, retained for up to the configured TTL</span></li>
+		<li><strong>Analytics storage</strong><span>Event records, retained for up to the configured retention period</span></li>
 		<li><strong>Dashboard / local AI</strong><span>Aggregated metrics and optional browser inference</span></li>
 	</ol>
 	<h2>1. Collection without tracking cookies</h2>
@@ -182,13 +182,13 @@ templ PrivacyArchitectureContent() {
 	<p>The collector stores a truncated SHA-256 hash of the IP plus a per-site salt, and a separate visitor hash of the salt, IP and user agent. The site salt does not rotate daily. The same inputs can therefore link activity across days. Daily session IDs add the UTC date to the visitor hash; they are not a conventional inactivity-based session boundary.</p>
 	<p>These are pseudonymous identifiers, not proof of anonymity or verified individuals. Shared networks can merge observations, while changes to an address or browser can split them. Separate site salts limit automatic cross-site linkage, but hashing is not a substitute for access control or careful retention.</p>
 	<h2>3. What is stored</h2>
-	<p>ClickHouse holds event-level analytics records as well as the fields needed to calculate aggregates: pseudonymous identifiers, timestamps, page paths, sources, technology categories, location when available, and configured event properties and values. The dashboard is not backed only by pre-aggregated counters.</p>
+	<p>SQLite holds event-level analytics records as well as the fields needed to calculate aggregates: pseudonymous identifiers, timestamps, page paths, sources, technology categories, location when available, and configured event properties and values. The dashboard is not backed only by pre-aggregated counters.</p>
 	<p>Raw IP addresses are not written to the analytics tables by the collector. Normal visitor user agents are parsed into categories; bot records retain the user-agent string. Reverse-proxy logs and optional collector debug logs can contain raw IP addresses and have separate operational lifecycles.</p>
 	<p>SQLite holds account and application data, including email addresses, password hashes, site configuration, salts, goals and saved settings. It is separate from analytics event storage.</p>
 	<h2>4. Access and sharing</h2>
 	<p>Authenticated dashboard requests verify site ownership. A site can be explicitly shared as a public read-only dashboard. Anyone with that URL can inspect the analytics made available through its public views and exports, including pseudonymous session detail. Share only sites whose data is appropriate for that audience.</p>
 	<h2>5. Retention and deletion</h2>
-	<p>The supplied analytics schema sets a 365-day TTL for visits, events and bot records. ClickHouse removes expired rows during background processing, so expiration is not an immediate deletion deadline. Account data, logs and backups have separate lifecycles determined by the deployment.</p>
+	<p>The application defaults to 365 days of retention for visits, events and bot records. Set NANOLYTICA_RETENTION_DAYS to change this, or 0 to disable automatic expiry. Cleanup runs on startup and hourly in bounded batches, so expiration is not an immediate deletion deadline. Account data, logs and backups have separate lifecycles determined by the deployment.</p>
 	<p>Deleting a site or account removes its application configuration and dashboard access. Existing analytics rows are not immediately purged by that action; they remain until retention expiry. This page does not promise immediate erasure from database backups or infrastructure logs.</p>
 	<h2 id="local-ai">6. The local AI boundary</h2>
 	<p>Reports and chat fetch a selected aggregate snapshot from Nanolytica. Inference runs in a browser worker using WebGPU or a CPU fallback. The application does not send that snapshot or your questions to an external AI service.</p>
@@ -258,12 +258,12 @@ templ PrivacyFriendlyAnalyticsContent() {
 templ SelfHostedAnalyticsContent() {
 	<p>Self-hosting gives a team control over deployment, storage and network boundaries. It also makes the team responsible for backups, upgrades, GeoIP data, proxy configuration, secrets, rate limits and deletion workflows.</p>
 	<table class="w-full text-sm bg-zinc-900 border border-zinc-800 rounded-2xl overflow-hidden"><caption class="text-left p-6 font-semibold text-white">Hosting choice by responsibility</caption><thead><tr><th>Area</th><th>Self-hosted</th><th>Nanolytica</th></tr></thead><tbody>
-		<tr><th>Infrastructure</th><td>You operate the application, ClickHouse, SQLite backups and reverse proxy.</td><td>The hosted service runs the shared infrastructure; deployment-specific guarantees still need confirmation.</td></tr>
+		<tr><th>Infrastructure</th><td>You operate the application, SQLite backups and reverse proxy.</td><td>The hosted service runs the shared infrastructure; deployment-specific guarantees still need confirmation.</td></tr>
 		<tr><th>Privacy boundary</th><td>You choose network, logs, retention and access controls.</td><td>You rely on the Cloud architecture and should review its collector, retention and sharing behavior.</td></tr>
 		<tr><th>Maintenance</th><td>Plan upgrades, migrations, health checks and GeoIP refreshes.</td><td>Start with a managed dashboard and move only when operational control is worth the work.</td></tr>
 	</tbody></table>
 	<h2>Before you deploy</h2>
-	<ol><li>Set the trusted proxy CIDR and verify the application logs report the expected client address behavior.</li><li>Mount the GeoIP database deliberately and test country coverage with aggregate requests.</li><li>Set ClickHouse TTLs, backup schedules and log retention that match your policy.</li><li>Restrict public dashboards and document how site deletion affects event rows and backups.</li></ol>
+	<ol><li>Set the trusted proxy CIDR and verify the application logs report the expected client address behavior.</li><li>Mount the GeoIP database deliberately and test country coverage with aggregate requests.</li><li>Set NANOLYTICA_RETENTION_DAYS, backup schedules and log retention that match your policy.</li><li>Restrict public dashboards and document how site deletion affects event rows and backups.</li></ol>
 	<p>Use the <a href="/privacy-architecture">privacy architecture</a> as a checklist, or try the <a href={ templ.URL(DashboardURL) }>hosted dashboard</a> before taking on the operational surface.</p>
 }
 

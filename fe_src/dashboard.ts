@@ -2,7 +2,7 @@ import type { ChartSource } from './chart-detail';
 import { renderChart, renderActivityHeatmap, pruneCharts, type Series, type Point } from './charts';
 import { installUpdates, prepareContent, contentReady, contentChanged, liveReceiver } from './dashboard-updates';
 /**
- * Nanolytica Cloud Dashboard
+ * Nanolytica Dashboard
  * Uses Alpine.js for reactive UI, talkDOM for HTML fragment loading, Apache ECharts for charts
  */
 

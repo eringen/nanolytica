@@ -33,7 +33,7 @@
       else link.removeAttribute('aria-current');
     });
     const titles = { '/': 'Privacy-first analytics', '/documents': 'Documentation', '/login': 'Sign in', '/register': 'Create an account' };
-    if (titles[location.pathname]) document.title = titles[location.pathname] + ' — Nanolytica Cloud';
+    if (titles[location.pathname]) document.title = titles[location.pathname] + ' — Nanolytica';
   }
   updatePage();
   document.addEventListener('talkdom:done', function (event) {
