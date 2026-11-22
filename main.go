@@ -1,4 +1,4 @@
-// nanolytica-cloud - Multi-tenant privacy-first analytics with SQLite
+// Nanolytica - Self-hosted privacy-first analytics with SQLite
 package main
 
 import (
@@ -28,7 +28,7 @@ var Commit = "unknown"
 var DeployDate = "" // Deployment start date in dd/mm/yyyy format; omitted when unavailable.
 
 func main() {
-	// Built-in health check probe for Docker (no curl in scratch image)
+	// Built-in health check probe for Docker (no curl needed in the runtime image)
 	if len(os.Args) > 1 && os.Args[1] == "-health" {
 		resp, err := http.Get("http://localhost:" + getEnv("PORT", "8080") + "/health")
 		if err != nil || resp.StatusCode != http.StatusOK {
@@ -53,6 +53,11 @@ func main() {
 
 	// Initialize user database (SQLite)
 	userDBPath := getEnv("NANOLYTICA_USER_DB", filepath.Join(filepath.Dir(getEnv("NANOLYTICA_DB_PATH", "data/nanolytica.db")), "users.sqlite"))
+	analyticsPath := getEnv("NANOLYTICA_ANALYTICS_DB", filepath.Join(filepath.Dir(getEnv("NANOLYTICA_DB_PATH", "data/nanolytica.db")), "analytics.sqlite"))
+	if err := validateDatabasePaths(getEnv("NANOLYTICA_DB_PATH", "data/nanolytica.db"), userDBPath, analyticsPath); err != nil {
+		slog.Error("invalid database paths", "error", err)
+		os.Exit(1)
+	}
 	if err := os.MkdirAll(filepath.Dir(userDBPath), 0o755); err != nil {
 		slog.Error("failed to create data directory", "error", err)
 		os.Exit(1)
@@ -64,7 +69,6 @@ func main() {
 	}
 	defer userDB.Close()
 
-	analyticsPath := getEnv("NANOLYTICA_ANALYTICS_DB", filepath.Join(filepath.Dir(getEnv("NANOLYTICA_DB_PATH", "data/nanolytica.db")), "analytics.sqlite"))
 	if err := os.MkdirAll(filepath.Dir(analyticsPath), 0o755); err != nil {
 		slog.Error("create analytics directory", "error", err)
 		os.Exit(1)
