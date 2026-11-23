@@ -14,6 +14,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/eringen/nanolytica/internal/sqlitedb"
 	"github.com/google/uuid"
 	"golang.org/x/crypto/bcrypt"
 	_ "modernc.org/sqlite"
@@ -78,7 +79,7 @@ func NewUserDB(dbPath string) (*UserDB, error) {
 	if err != nil {
 		return nil, err
 	}
-	dsn := url.URL{Scheme: "file", Path: absPath}
+	dsn := sqlitedb.FileURL(absPath)
 	params := url.Values{}
 	for _, pragma := range []string{"busy_timeout(5000)", "journal_mode(WAL)", "synchronous(NORMAL)", "cache_size(-10000)", "temp_store(MEMORY)"} {
 		params.Add("_pragma", pragma)

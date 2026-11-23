@@ -3,9 +3,10 @@ package main
 import (
 	"database/sql"
 	"fmt"
-	"net/url"
 	"os"
 	"path/filepath"
+
+	"github.com/eringen/nanolytica/internal/sqlitedb"
 )
 
 // Validate before opening writable connections so a mistaken destination cannot
@@ -33,7 +34,8 @@ func validateDatabasePaths(legacy, users, analytics string) error {
 		} else if err != nil {
 			return err
 		}
-		dsn := url.URL{Scheme: "file", Path: abs, RawQuery: "mode=ro"}
+		dsn := sqlitedb.FileURL(abs)
+		dsn.RawQuery = "mode=ro"
 		db, err := sql.Open("sqlite", dsn.String())
 		if err != nil {
 			return err

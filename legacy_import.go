@@ -6,7 +6,6 @@ import (
 	"errors"
 	"fmt"
 	"log/slog"
-	"net/url"
 	"os"
 	"path/filepath"
 	"strings"
@@ -50,7 +49,7 @@ func importLegacy(ctx context.Context, u *UserDB, c *sqlitedb.Conn, teamID, defa
 			if err != nil {
 				return err
 			}
-			dsn := url.URL{Scheme: "file", Path: abs}
+			dsn := sqlitedb.FileURL(abs)
 			dsn.RawQuery = "mode=ro"
 			src, err = sql.Open("sqlite", dsn.String())
 			if err != nil {

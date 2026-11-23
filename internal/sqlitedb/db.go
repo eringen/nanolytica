@@ -14,12 +14,22 @@ import (
 
 type Conn struct{ DB *sql.DB }
 
+// FileURL encodes an absolute filesystem path as a SQLite file URI, including
+// the leading slash required before a Windows drive letter.
+func FileURL(absolutePath string) url.URL {
+	path := filepath.ToSlash(absolutePath)
+	if len(path) >= 3 && path[1] == ':' && path[2] == '/' {
+		path = "/" + path
+	}
+	return url.URL{Scheme: "file", Path: path}
+}
+
 func Open(path string) (*Conn, error) {
 	abs, err := filepath.Abs(path)
 	if err != nil {
 		return nil, err
 	}
-	u := url.URL{Scheme: "file", Path: abs}
+	u := FileURL(abs)
 	p := url.Values{"_txlock": {"immediate"}}
 	for _, pragma := range []string{"journal_mode(WAL)", "busy_timeout(5000)", "synchronous(NORMAL)", "foreign_keys(ON)", "temp_store(MEMORY)", "cache_size(-20000)"} {
 		p.Add("_pragma", pragma)
