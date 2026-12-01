@@ -1,412 +1,141 @@
 # Nanolytica
 
-Privacy-first, self-hosted web analytics. No cookies, no tracking consent, single binary.
-
-> Originally built as part of [eringen.com](https://eringen.com), now extracted and maintained as a standalone project.
-
-## Quick Start
-
-```bash
-git clone https://github.com/eringen/nanolytica.git
-cd nanolytica
-make setup && make build
-./nanolytica
-```
-
-Add to your website:
-
-```html
-<script src="http://your-server:8080/nanolytica.js"></script>
-```
-
-Dashboard: `http://localhost:8080/admin/analytics/`
+Self-hosted analytics for websites and native apps, powered entirely by SQLite. The dashboard, tracker, fonts, charts, and local AI runtime ship in one executable. No external database service is required.
 
 ## Features
 
-- **Privacy-first** -- no cookies, no localStorage, honors DNT
-- **Active engagement time** -- tracks actual time on page (pauses when tab is hidden or unfocused)
-- **Scroll depth** -- tracks how far visitors scroll down each page
-- **Bot detection** -- 55+ patterns covering search engines, AI crawlers, HTTP clients, headless browsers, monitoring tools
-- **Browser/OS/device breakdowns**, referrer tracking
-- **Real-time** -- live visitor count (last 5 minutes)
-- **Single binary** (~10MB) -- all assets embedded, SQLite with WAL mode, zero external dependencies
-- **talkDOM dashboard** -- server-rendered HTML fragments via [talkDOM](https://github.com/eringen/talkdom), minimal client JS
-- **Login page** -- session-based authentication with HMAC-signed cookies (no browser Basic Auth popup)
-- **Type-safe templates** via [templ](https://templ.guide/)
-- **Rate limiting** -- per-IP rate limiting on collect endpoint (5 req/s, burst 10) and login (5 attempts per 5 minutes)
-- **Strict CSP** -- `script-src 'self'`, no inline scripts, no `unsafe-inline`
-- **Gzip compression** -- all responses compressed automatically
-- **Data export** -- CSV export for visitor and bot stats
-- **Docker ready** -- multi-stage build, non-root runtime
-- **Client-side filtering** -- skips localhost, automated browsers (Selenium, Puppeteer, Cypress, PhantomJS)
+- Multiple sites, combined views, teams, invitations, and read-only access.
+- Responsive ECharts dashboards with up to 100 time intervals, finer data on zoom, comparisons, and timezone-aware activity heatmaps.
+- WebSocket updates that preserve open panels, filters, chart instances, and zoom selections.
+- Page, campaign, referrer, location, browser, OS, screen-size, and device breakdowns.
+- Visitor journeys, funnels, retention cohorts, sessions, custom events, goals, and event values.
+- Engagement, scroll depth, Core Web Vitals, bot analytics, and optional outbound-link/download/404 tracking.
+- Public dashboards, CSV exports, local AI reports and chat, and PDF reports.
+- Cookie-free collection with DNT support, bounded ingestion queues, per-site rate limits, and configurable retention.
+- Automatic import of earlier self-hosted databases without modifying the original files.
 
-## Installation
+AI inference runs in the browser. Model weights download separately when you choose a model; they are not bundled in the executable. The app does not install a tracker on its own pages. Collection and dashboard authentication have different storage requirements: the dashboard uses session cookies and saves display preferences.
 
-### From Source
+## Run a release
 
-**Standard build** (requires `static/` folder at runtime):
-```bash
-make templ    # generate templates
-make build    # build binary
+Download your platform archive from [GitHub Releases](https://github.com/eringen/nanolytica/releases), verify it against the release's `SHA256SUMS`, and extract it. Available targets are Linux amd64/arm64, macOS amd64/arm64, and Windows amd64.
 
-# cross-compile
-make build-linux
-make build-darwin
-make build-windows
+On macOS/Linux:
+
+```sh
+export NANOLYTICA_USERNAME=admin
+export NANOLYTICA_PASSWORD='replace-with-a-long-password'
+export SESSION_SECRET="$(openssl rand -hex 32)"
+./nanolytica
 ```
 
-**Single binary build** (all assets embedded, no external files needed):
-```bash
-make singlebinary    # build self-contained binary with embedded CSS/JS
+Open `http://localhost:8080/dashboard/` and sign in. Keep the same session secret across restarts. The binary reads environment variables; it does **not** automatically load `.env`. The included `.env.example` documents the settings. On Windows, configure the equivalent environment variables before running `nanolytica.exe`.
 
-# cross-compile single binary
-make singlebinary-linux
-make singlebinary-darwin
-make singlebinary-windows
-make singlebinary-all   # all platforms
+Without a password on first startup, a random administrator password is printed once. The administrator username is established on first startup. Setting `NANOLYTICA_PASSWORD` on later starts resets that account's password. No SMTP is needed for this account.
+
+Create a site and copy its Setup snippet:
+
+```html
+<script defer src="https://analytics.example.com/nanolytica.js" data-site-id="YOUR-SITE-UUID"></script>
 ```
 
-### Docker
+Use your installation's actual HTTPS address. The tracker intentionally skips localhost and automated browsers; the collector API can be used directly for local verification. Integration instructions and native API examples are available at `/documents` and in the dashboard Docs tab.
 
-```bash
-docker build -t nanolytica .
-docker run -p 8080:8080 \
-  -e NANOLYTICA_USERNAME=admin \
-  -e NANOLYTICA_PASSWORD=secret \
-  -v $(pwd)/data:/app/data \
-  nanolytica
+## Docker
+
+```sh
+cp .env.example .env
+# Edit .env: choose a password and set SESSION_SECRET from `openssl rand -hex 32`.
+docker compose up -d --build
 ```
 
-### Docker Compose
+Compose uses a persistent named volume for `/app/data`. The image runs as UID/GID 10001. If you replace the named volume with a bind mount, make that directory writable by this user. Back up the volume before replacing an existing installation.
 
-```yaml
-version: '3.8'
-services:
-  nanolytica:
-    build: .
-    ports:
-      - "8080:8080"
-    environment:
-      - NANOLYTICA_USERNAME=${NANOLYTICA_USERNAME}
-      - NANOLYTICA_PASSWORD=${NANOLYTICA_PASSWORD}
-    volumes:
-      - ./data:/app/data
-    restart: unless-stopped
-```
+For HTTPS deployment, set `BASE_URL=https://analytics.example.com`, `COOKIE_SECURE=true`, and `SESSION_SECRET`. Forward WebSocket upgrades through your reverse proxy. Set `NANOLYTICA_TRUSTED_PROXIES` to the proxy's actual peer CIDRs so client IP hashing and optional GeoIP use the right address.
+
+`GET /health` reports database and ingestion status; `./nanolytica -health` is the built-in probe. The Dockerfile includes a health check. GitHub Actions builds and tests the image; it does not publish a container registry image.
+
+## Upgrade an existing installation
+
+1. Stop the old process and back up the complete data directory, including any SQLite WAL files. Do not run the old and new collectors against the same installation during migration.
+2. Keep `NANOLYTICA_DB_PATH` pointing to the old main database (default `data/nanolytica.db`). Keep other site's `.db` files beside it. Start the new executable with your existing administrator credentials and a session secret.
+3. Startup opens legacy files read-only, imports visits, bots, site names, and hashing salts, and records each completed import transaction. Repeated starts do not duplicate the imported history or restore deliberately deleted sites. Allow enough disk space for both the original files and the new database.
+4. Verify the imported sites and counts. `/admin/analytics/` redirects to the new dashboard. Existing `/api/analytics/collect` requests and tracker `data-site` names continue to work through imported aliases. Newly created sites use UUID snippets from Setup.
+
+The new application writes analytics to `analytics.sqlite` and accounts/settings to `users.sqlite`, beside the legacy main database by default. Do not point those destinations at a legacy file. Old per-site files remain available for rollback; events received after upgrading are only in the new analytics database. A newly added legacy file is imported on the next startup, but completed sources are not imported again.
+
+Retention defaults to 365 days, including imported records. Set `NANOLYTICA_RETENTION_DAYS=0` **before first startup** if you need to preserve all historical analytics. Backups and the untouched legacy files have their own retention lifecycle.
 
 ## Configuration
 
-| Variable | Default | Description |
-|----------|---------|-------------|
-| `PORT` | `8080` | HTTP server port |
-| `NANOLYTICA_DB_PATH` | `data/nanolytica.db` | SQLite database path |
-| `NANOLYTICA_USERNAME` | *(none)* | Dashboard username |
-| `NANOLYTICA_PASSWORD` | *(none)* | Dashboard password |
-| `COOKIE_SECURE` | `false` | Set to `true` for HTTPS (enables Secure flag on session cookie) |
-| `NANOLYTICA_CORS_ORIGINS` | `*` | Allowed CORS origins (comma-separated, or `*` for all) |
-| `NANOLYTICA_DB_MAX_OPEN_CONNS` | `10` | Max open database connections (per site) |
-| `NANOLYTICA_DB_MAX_IDLE_CONNS` | `5` | Max idle database connections (per site) |
+| Variable | Default | Purpose |
+| --- | --- | --- |
+| `PORT` | `8080` | HTTP port |
+| `BASE_URL` | `http://localhost:8080` | Public origin used in links and email |
+| `NANOLYTICA_USERNAME` | `admin` | Initial administrator login |
+| `NANOLYTICA_PASSWORD` | Generated initially | Administrator password |
+| `SESSION_SECRET` | Random on localhost | At least 32 bytes encoded as hex; required for non-local origins |
+| `NANOLYTICA_DB_PATH` | `data/nanolytica.db` | Legacy import source and default data directory |
+| `NANOLYTICA_ANALYTICS_DB` | `analytics.sqlite` beside legacy source | New analytics database |
+| `NANOLYTICA_USER_DB` | `users.sqlite` beside legacy source | Accounts, teams, site settings, sessions, and import aliases |
+| `NANOLYTICA_RETENTION_DAYS` | `365` | Analytics expiry; `0` disables cleanup |
+| `COOKIE_SECURE` | Derived from `BASE_URL` | Use `true` behind HTTPS; example/Compose explicitly default to `false` |
+| `NANOLYTICA_TRUSTED_PROXIES` | Empty | Comma-separated trusted proxy CIDRs |
+| `NANOLYTICA_CORS_ORIGINS` | `*` | Permitted collection origins |
+| `GEOIP_DB` | Empty | Optional path to a local MaxMind database |
+| `NANOLYTICA_MAX_SITE_EVENTS_PER_MIN` | `1000` | Collection limit per site |
+| `NANOLYTICA_STATS_CACHE_TTL_SEC` | `60` | Dashboard query cache TTL |
+| `SMTP_HOST`, `SMTP_PORT` | Empty, `587` | Optional email server |
+| `SMTP_USERNAME`, `SMTP_PASSWORD`, `SMTP_FROM` | See `.env.example` | Optional SMTP credentials/sender |
 
-If no credentials are set, a random password is generated and logged on startup.
+SMTP enables additional verified registrations and team invitations. Configure your email provider and `BASE_URL` before using these features. Keep database files on local persistent storage; SQLite WAL files should not be shared across machines. The default `NANOLYTICA_MODE=all` runs collection and the dashboard together.
 
-## Multi-Site Tracking
+Expiry runs at startup and hourly in short batches. Deleted records free pages for SQLite to reuse; they do not immediately shrink the database file. For consistent backups, stop the process and copy both current databases and their sidecars, or use SQLite's online backup API. Restore analytics and account databases together so site UUIDs and salts match.
 
-Track multiple websites with a single Nanolytica installation. Each site gets its own SQLite database and unique salt for IP hashing.
+## Build and test
 
-### Setup
+Use Go 1.24 or newer, Node 24.15 or newer, npm, and Make. Python 3 is needed for release archives. Dependencies and the templ generator are pinned by the repository.
 
-1. Click **"+ Add site"** in the dashboard to create a new site, or sites are auto-discovered from existing `.db` files in the data directory on startup.
-
-2. Add the tracking script with `data-site` attribute:
-
-```html
-<!-- blog.example.com -->
-<script src="http://analytics.example.com/nanolytica.js" data-site="blog.example.com"></script>
-
-<!-- shop.example.com -->
-<script src="http://analytics.example.com/nanolytica.js" data-site="shop.example.com"></script>
+```sh
+npm ci
+make singlebinary
+./nanolytica
 ```
 
-3. Switch between sites in the dashboard using the site selector dropdown.
+`make build` builds a development executable that serves assets from `static/`. `make singlebinary` embeds those assets and can run outside the repository.
 
-### How It Works
-
-- The "default" site is always available (uses the configured `NANOLYTICA_DB_PATH`)
-- New sites can be added via the dashboard UI (creates `{data_dir}/{site_name}.db`)
-- Existing `.db` files in the data directory are auto-discovered on startup
-- Each site has its own salt, so IP hashes are not correlated across sites
-- Site names allow alphanumeric characters, dots, hyphens, and underscores (max 64 chars)
-- Requests with unknown site names are silently dropped
-- Without `data-site` attribute, the tracking script sends to the "default" site
-
-## API
-
-### Public
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/health` | Health check (JSON) |
-| `GET` | `/nanolytica.js` | Tracking script |
-| `POST` | `/api/analytics/collect` | Collect page view (respects DNT, rate-limited, returns 204) |
-| `GET` | `/admin/login` | Login page |
-| `POST` | `/admin/login` | Authenticate |
-| `POST` | `/admin/logout` | Sign out (clears session) |
-
-### Admin (authenticated)
-
-| Method | Endpoint | Description |
-|--------|----------|-------------|
-| `GET` | `/admin/analytics/` | Dashboard |
-| `GET` | `/admin/analytics/api/stats?period=week` | Visitor stats (JSON) |
-| `GET` | `/admin/analytics/api/bot-stats?period=week` | Bot stats (JSON) |
-| `GET` | `/admin/analytics/api/export/stats?period=week` | Visitor stats (CSV download) |
-| `GET` | `/admin/analytics/api/export/bot-stats?period=week` | Bot stats (CSV download) |
-| `GET` | `/admin/analytics/fragments/stats?period=week` | Visitor stats (HTML fragment) |
-| `GET` | `/admin/analytics/fragments/bot-stats?period=week` | Bot stats (HTML fragment) |
-| `GET` | `/admin/analytics/fragments/setup` | Setup instructions (HTML fragment) |
-
-Period options: `today`, `week`, `month`, `year`.
-
-### Collect Request Body
-
-```json
-{
-  "path": "/blog/hello-world",
-  "referrer": "https://google.com",
-  "screen_size": "1920x1080",
-  "user_agent": "Mozilla/5.0...",
-  "duration_sec": 45,
-  "scroll_depth": 82,
-  "site": "blog.example.com"
-}
+```sh
+make templ assets
+go vet ./...
+go test -race ./... -timeout=180s
+npm run test:reports
+npx playwright install chromium
+npm run test:browser
 ```
 
-| Field | Type | Description |
-|-------|------|-------------|
-| `path` | string | Page path (max 2048 chars) |
-| `referrer` | string | Referrer URL (max 2048 chars) |
-| `screen_size` | string | Viewport size, e.g. `1920x1080` |
-| `user_agent` | string | Browser User-Agent (max 512 chars) |
-| `duration_sec` | int | Active engagement time in seconds (0-86400) |
-| `scroll_depth` | int | Max scroll depth percentage (0-100) |
-| `site` | string | Site identifier (max 64 chars, default: "default") |
+The Go suite exercises real temporary SQLite databases, imports, queries, permissions, and ingestion. Browser tests cover responsive layouts, tracker delivery, teams, charts, and an embedded executable with real collection and WebSockets. They use isolated temporary data, not your installation.
 
-## Architecture
+To package a target after generating assets:
 
-```
-Client                          Server
-  |                               |
-  |-- GET /nanolytica.js -------->|  tracking script
-  |                               |
-  |-- POST /collect ------------->|  Echo HTTP server
-  |                               |    -> parse UA, detect bots, hash IP
-  |                               |    -> rate limit (5 req/s per IP)
-  |                               |    -> store in SQLite (WAL mode)
-  |                               |
-  |-- GET /admin/login ---------->|  login page (session-based auth)
-  |-- POST /admin/login --------->|  authenticate, set session cookie
-  |                               |
-  |-- GET /admin/analytics/ ----->|  talkDOM dashboard
-  |                               |    -> server-rendered HTML fragments
+```sh
+GOOS=linux GOARCH=arm64 VERSION=v0.2.0 python3 scripts/package-release.py
 ```
 
-### Tracking Script
+Archives and SHA-256 sidecars are written to `dist/`. `make release` packages the host target. `make build-linux`, `make build-darwin`, and `make build-windows` provide common presets.
 
-The client tracking script (`nanolytica.js`) collects:
+## GitHub builds and releases
 
-- **Active engagement time** -- only counts time when the tab is visible AND focused. Pauses on blur/hidden, resumes on focus/visible.
-- **Scroll depth** -- tracks the maximum scroll position as a percentage of total page height.
-- **Localhost exclusion** -- skips tracking on `localhost`, `127.x.x.x`, `[::1]`, and `file:` protocol.
-- **Automation detection** -- skips tracking for headless browsers (`navigator.webdriver`, PhantomJS, Cypress, Nightmare).
+`.github/workflows/build.yml` runs on pull requests, main pushes, tags, and manual dispatch. It generates assets, runs Go vet/race tests, runs the report and Chromium suites, cross-compiles five embedded binaries with CGO disabled, and smoke-tests Docker. Branch runs retain downloadable build artifacts.
 
-### Request Flow
+Push a new `v*` tag after committing changes to publish a GitHub Release. Publication waits for all checks, binaries, and the container test. The release includes platform archives and `SHA256SUMS`; no additional release secret is needed beyond the workflow's scoped GitHub token.
 
-1. Client loads `/nanolytica.js`
-2. Script sends POST to `/api/analytics/collect` on page load (duration=0, initial scroll depth)
-3. Script tracks active engagement time and scroll depth while the user is on the page
-4. On page unload, script sends final POST with actual engaged time and max scroll depth
-5. Server parses User-Agent, detects bots, hashes IP (salted SHA-256)
-6. Visit stored in SQLite via async batch insert queue
-7. Dashboard renders stats via talkDOM HTML fragment updates
+## Project layout
 
-## Database
+- Root Go files: HTTP handlers, authentication, teams, analytics queries, ingestion, import, and retention.
+- `internal/sqlitedb/`: SQLite connections, schema, calendar functions, and aggregates.
+- `templates/`: server-rendered templ components.
+- `fe_src/`: TypeScript, ECharts rendering, tracker, local report runtime, and theme styles.
+- `tests/`: report and browser tests/fixtures.
+- `scripts/`: asset builds and release packaging.
 
-Two main tables (`visits` for humans, `bot_visits` for crawlers) plus a `settings` table for configuration. Schema auto-created on first run with version-tracked migrations.
-
-SQLite runs in WAL mode. Data older than 365 days is cleaned up daily.
-
-### Schema
-
-The `visits` table includes:
-
-| Column | Type | Description |
-|--------|------|-------------|
-| `visitor_id` | TEXT | Anonymous fingerprint hash |
-| `session_id` | TEXT | Day-scoped session identifier |
-| `ip_hash` | TEXT | Salted SHA-256 hash of IP |
-| `browser` | TEXT | Browser name |
-| `os` | TEXT | Operating system |
-| `device` | TEXT | desktop, mobile, tablet |
-| `path` | TEXT | Page path |
-| `referrer` | TEXT | Referrer domain |
-| `screen_size` | TEXT | Viewport dimensions |
-| `timestamp` | DATETIME | Visit time (UTC) |
-| `duration_sec` | INTEGER | Active engagement time |
-| `scroll_depth` | INTEGER | Max scroll depth (0-100) |
-
-### sqlc
-
-All database queries are defined in `analytics/sqlcgen/queries.sql` using [sqlc](https://sqlc.dev/) annotations. Running `make sqlc` generates type-safe Go code from these queries -- no hand-written SQL strings or manual `rows.Scan()` calls. The generated files are committed to the repo so builds don't require sqlc as a dependency.
-
-To modify a query, edit `queries.sql` (or `schema.sql` for DDL changes), then run:
-
-```bash
-make sqlc       # regenerate Go code
-make test       # verify
-```
-
-`store.go` is a thin wrapper that delegates to the generated `sqlcgen.Queries` methods and converts between internal types and sqlc-generated types.
-
-## Development
-
-### Prerequisites
-
-- Go 1.24+
-- Node.js 18+ (TypeScript + Tailwind CSS)
-- templ CLI: `go install github.com/a-h/templ/cmd/templ@latest`
-- sqlc (only if modifying queries): `go install github.com/sqlc-dev/sqlc/cmd/sqlc@latest`
-
-### Commands
-
-| Command | Description |
-|---------|-------------|
-| `make build` | Build binary (includes templ + assets) |
-| `make run` | Build and run |
-| `make dev` | Run with live reload (requires [air](https://github.com/cosmtrek/air)) |
-| `make test` | Run tests |
-| `make templ` | Generate Go code from .templ files |
-| `make assets` | Build TypeScript + Tailwind CSS |
-| `make sqlc` | Regenerate type-safe query code from `analytics/sqlcgen/queries.sql` |
-| `make clean` | Remove build artifacts |
-| `make clean-data` | Delete database (destructive) |
-| `make prod` | Full production build |
-| `make singlebinary` | Build self-contained binary with embedded assets |
-| `make singlebinary-all` | Cross-compile single binary for all platforms |
-| `make check` | TypeScript check + go vet |
-
-### Project Structure
-
-```
-nanolytica/
-+-- main.go                     # server setup, middleware, routing, session auth
-+-- analytics/
-|   +-- analytics.go            # types, UA parsing, bot detection, hashing
-|   +-- store.go                # SQLite operations (thin wrapper around sqlcgen)
-|   +-- registry.go             # SiteRegistry for multi-site support
-|   +-- handlers.go             # HTTP handlers
-|   +-- analytics_test.go       # core function tests
-|   +-- handlers_test.go        # validation tests
-|   +-- sqlcgen/                # sqlc-generated type-safe query code
-|       +-- sqlc.yaml           # sqlc config
-|       +-- schema.sql          # DDL for sqlc type inference
-|       +-- queries.sql         # annotated SQL queries
-|       +-- *.go                # generated Go code (committed)
-|   +-- templates/
-|       +-- layout.templ        # base layout, tab/period selectors
-|       +-- dashboard.templ     # dashboard page
-|       +-- login.templ         # login page
-|       +-- fragments.templ     # talkDOM HTML fragments
-|       +-- types.go            # view model types
-+-- fe_src/
-|   +-- analytics.ts            # client tracking script
-|   +-- dashboard.ts            # dashboard JS (talkDOM integration)
-|   +-- css/input.css           # Tailwind input
-+-- static/                     # built assets (gitignored)
-|   +-- js/talkdom.js           # talkDOM library
-+-- data/                       # SQLite database (gitignored)
-+-- embed.go                    # embedded static files (embed build tag)
-+-- embed_default.go            # filesystem static files (default build tag)
-```
-
-Files ending in `_templ.go` are auto-generated -- never edit them directly.
-
-## Deployment
-
-### Systemd
-
-```ini
-[Unit]
-Description=Nanolytica Analytics
-After=network.target
-
-[Service]
-Type=simple
-User=nanolytica
-WorkingDirectory=/opt/nanolytica
-ExecStart=/opt/nanolytica/nanolytica
-Environment="PORT=8080"
-Environment="NANOLYTICA_DB_PATH=/var/lib/nanolytica/nanolytica.db"
-Environment="NANOLYTICA_USERNAME=admin"
-Environment="NANOLYTICA_PASSWORD=your-secure-password"
-Environment="COOKIE_SECURE=true"
-Restart=on-failure
-
-[Install]
-WantedBy=multi-user.target
-```
-
-### Reverse Proxy
-
-**Nginx:**
-```nginx
-server {
-    listen 443 ssl http2;
-    server_name analytics.example.com;
-
-    ssl_certificate /path/to/cert.pem;
-    ssl_certificate_key /path/to/key.pem;
-
-    location / {
-        proxy_pass http://localhost:8080;
-        proxy_set_header Host $host;
-        proxy_set_header X-Real-IP $remote_addr;
-        proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
-        proxy_set_header X-Forwarded-Proto $scheme;
-    }
-}
-```
-
-**Caddy:**
-```
-analytics.example.com {
-    reverse_proxy localhost:8080
-}
-```
-
-## Security
-
-- Session-based authentication with HMAC-signed cookies (30-day expiry)
-- Salted SHA-256 IP hashing (per-installation random salt)
-- Constant-time password comparison
-- Per-IP rate limiting on collect endpoint (5 req/s, burst 10) and login (5 attempts per 5 minutes)
-- Strict Content Security Policy: `script-src 'self'`, no inline scripts
-- Configurable CORS origins (`NANOLYTICA_CORS_ORIGINS`), scoped to public endpoints only
-- Security headers: XSS protection, Content-Type nosniff, X-Frame-Options DENY
-- Type-safe SQL via [sqlc](https://sqlc.dev/) -- no hand-written query strings
-- Input validation: path length, screen size format, duration range, scroll depth range, body size limit (10KB)
-- Client-side bot/automation detection (Selenium, Puppeteer, Cypress, PhantomJS)
-- Gzip compression on all responses
-- Docker runs as non-root user
-- Graceful shutdown on SIGINT/SIGTERM
-
-## Privacy
-
-No PII stored. IP addresses are salted+hashed (irreversible). No cookies, no localStorage, no cross-site tracking. Honors `DNT: 1`. Query parameters stripped from URLs. Localhost traffic excluded automatically.
-
-**Data collected:** page path, referrer domain, screen size, user-agent (for browser/OS/device detection), active engagement time, scroll depth.
-
-GDPR/CCPA compliant by design.
-
-## License
-
-MIT. See [LICENSE](LICENSE).
+See [CHANGELOG.md](CHANGELOG.md) for release changes. Licensed under the [MIT License](LICENSE).
