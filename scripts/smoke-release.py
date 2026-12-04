@@ -6,6 +6,7 @@ import os
 from pathlib import Path
 import platform
 import secrets
+import shutil
 import socket
 import subprocess
 import tarfile
@@ -31,7 +32,19 @@ with tempfile.TemporaryDirectory(prefix="nanolytica-smoke-") as directory:
             package.extractall(stage)
     else:
         with tarfile.open(archive) as package:
-            package.extractall(stage, filter="data")
+            for member in package.getmembers():
+                target = (stage / member.name).resolve()
+                if stage.resolve() not in target.parents:
+                    raise ValueError("Invalid archive path")
+                if member.isdir():
+                    target.mkdir(parents=True, exist_ok=True)
+                elif member.isfile():
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    with package.extractfile(member) as source, target.open("wb") as dest:
+                        shutil.copyfileobj(source, dest)
+                    target.chmod(member.mode & 0o777)
+                else:
+                    raise ValueError("Unexpected archive entry")
     binary = next(stage.glob("*/nanolytica.exe" if system == "windows" else "*/nanolytica"))
     with socket.socket() as listener:
         listener.bind(("127.0.0.1", 0))
