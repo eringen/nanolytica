@@ -125,7 +125,7 @@ Archives and SHA-256 sidecars are written to `dist/`. `make release` packages th
 
 ## GitHub builds and releases
 
-`.github/workflows/build.yml` runs on pull requests, main pushes, tags, and manual dispatch. It generates assets, runs Go vet/race tests, runs the report and Chromium suites, cross-compiles five embedded binaries with CGO disabled, and smoke-tests Docker. Branch runs retain downloadable build artifacts.
+`.github/workflows/build.yml` runs on pull requests, main pushes, tags, and manual dispatch. It generates assets, runs Go vet/race tests, runs the report and Chromium suites, cross-compiles five embedded binaries with CGO disabled, starts the packaged releases on Linux, macOS, and Windows, and smoke-tests Docker. Branch runs retain downloadable build artifacts.
 
 Push a new `v*` tag after committing changes to publish a GitHub Release. Publication waits for all checks, binaries, and the container test. The release includes platform archives and `SHA256SUMS`; no additional release secret is needed beyond the workflow's scoped GitHub token.
 

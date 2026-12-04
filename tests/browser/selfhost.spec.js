@@ -89,6 +89,8 @@ test('embedded SQLite app collects legacy events, updates live, zooms and shares
   for (const width of [390, 1440]) {
     await page.setViewportSize({ width, height: 900 });
     await expect.poll(() => page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    const closeMenu = page.getByRole('button', { name: 'Close navigation', exact: true });
+    if (await closeMenu.isVisible()) await closeMenu.click();
     await page.screenshot({ path: `test-results/selfhost-${width}.png` });
   }
   const assets = ['/static/wasm/wllama-single-thread.wasm', '/static/fonts/inter.woff2'];
